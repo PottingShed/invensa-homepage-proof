@@ -22,7 +22,10 @@
     var sHero = stack.querySelector('.hero'), sFilm = stack.querySelector('.film');
     pin = function () {
       stack.classList.remove('is-pinned');
-      if (sFilm.offsetHeight >= window.innerHeight * .7) {
+      // V3: the band's bottom padding is half a section (v3.css), so add the half back: the reveal switches on at
+      // exactly the window sizes it did before
+      var cs = getComputedStyle(sFilm), h = sFilm.offsetHeight + Math.max(0, parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom));
+      if (h >= window.innerHeight * .7) {
         stack.classList.add('is-pinned');
         stack.style.setProperty('--reveal-h', sHero.offsetHeight + 'px');
       }

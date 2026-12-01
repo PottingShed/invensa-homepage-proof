@@ -125,13 +125,14 @@
   setTimeout(go, 1400);
 
   /* ---------- V3: Film B as the hero's background layer (Luke, 1 Dec: "a background layer that fades in after 2.3
-     seconds"). Loaded only once the intro starts, so it never delays the first paint; it fades in 2.3s after the intro
+     seconds", then 3s). Loaded only once the intro starts, so it never delays the first paint; it fades in 3s after the intro
      starts, or as soon after as it can play. Plays only while the hero is on screen. Reduced motion, and a visitor who
      has paused motion, get its still instead (the fade-in itself is CSS, .hero__film.is-on) ---------- */
   function heroFilm() {
     var box = $('[data-hero-film]'), video = box && $('video', box);
     if (!video) return;
-    var FADE_AT = 2300, t0 = performance.now(), shown = false, loaded = false;
+    // 3s (Luke, 1 Dec: "fade in slower after 3 seconds so it doesn't interfere with the original dots entrance"; was 2.3s)
+    var FADE_AT = 3000, t0 = performance.now(), shown = false, loaded = false;
     var still = (window.matchMedia('(max-width: 699px)').matches && video.getAttribute('data-poster-portrait')) || video.getAttribute('data-poster');
     var film = { video: video, seen: true };
     films.push(film);

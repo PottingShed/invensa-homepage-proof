@@ -42,13 +42,16 @@
 .pt{color:var(--green)}
 .hero__sub{max-width:30ch}
 
-/* Film B as the hero's background layer: hidden until main.js adds .is-on (2.3s into the intro, once the film can play),
-   then it fades in over 2.2s. Greyscale on a multiply (p28's method): the brightest frames are the Smart Purple ground
+/* Film B as the hero's background layer: hidden until main.js adds .is-on (3s into the intro, once the film can play),
+   then it fades in. Greyscale on a multiply (p28's method): the brightest frames are the Smart Purple ground
    itself. At 55% the darker shots (the racking) took the hero to purple-black, so the greyscale is lifted first and the
-   layer is 45%: the darkest frame now takes the purple down by about a third, and the hero always reads as Smart Purple
+   layer is 40%: the darkest frame now takes the purple down by under a third, and the hero always reads as Smart Purple
    with the port moving in it. White type only gains contrast */
-.hero__film{z-index:-1;mix-blend-mode:multiply;opacity:0;transition:opacity 2.2s var(--ease)}
-.hero__film.is-on{opacity:.45}
+/* Luke, 1 Dec: "10% less visible and fade in slower after 3 seconds so it doesn't interfere with the original dots
+   entrance": 40% (was 45%), arriving 3s into the intro, after the grid has built, over 3.6s on the in-out curve, so it
+   creeps in rather than landing (the expo-out front-loaded most of the change into the first half second) */
+.hero__film{z-index:-1;mix-blend-mode:multiply;opacity:0;transition:opacity 3.6s var(--ease-io)}
+.hero__film.is-on{opacity:.4}
 .hero__film::after{display:none}
 .hero__media{inset:0}
 .hero__media video{filter:grayscale(1) brightness(1.3) contrast(1.04)}
@@ -60,6 +63,12 @@
    itself says "if in doubt, keep the photo in its original colours". The contact banner keeps the treatment, where it
    works behind white type. Only the placeholder behind the film (seen while it loads) changes, to Smart Purple. */
 .film__frame{background:var(--purple)}
+/* Film band to Challenge, now both white: half the gap (Luke, 1 Dec: "now they are on the same colour this white space can
+   be halved"). Half a section under the film, 75px at 1440, and the same at every window height: while the reveal is
+   pinned the band still fills the screen, but the extra height now goes above the film, not below it (centred, the gap
+   grew to 191px at 1728x1117 and 233px at 1440x1200). motion.js adds the half back when it decides whether to pin */
+.film{padding-bottom:calc(var(--section) / 2)}
+.reveal.is-pinned>.film{justify-content:flex-end}
 
 /* ---------- Titles on white and the tint: Smart Purple ----------
    V3 review: the colour lived only in the grounds, so below the fold V3 read as V2 with purple bands between. The
