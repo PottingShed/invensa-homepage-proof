@@ -1,0 +1,111 @@
+/* V3 of the homepage (1 Dec 2026): the guidelines-led challenger direction.
+   Charlotte asked for "a V3 that leans more heavily on the brand guidelines", to show the CEO beside V2. Same copy,
+   order, grid and components as V2 (site/v2/); only the brand expression changes, so every V3 change is in this one
+   file, loaded last. The reasoning, page by page against the guidelines, is in docs/v3-direction.md.
+   - Smart Purple itself is the dark ground (p19, p20), about half the page at 1440; aubergine retires
+   - Accent Green on calls to action and the hero's full stop only (p21)
+   - Precision Points in their full expression, white on purple, built the way p32 storyboards it (precision-points.js)
+   - films in the guidelines' photo treatment: greyscale under a Smart Purple multiply layer (p28)
+   - data graphics in the p35 vocabulary: rounded bars, filled chips, purple tints
+   - Red Hat Display Bold for small labels only (p23, p24); every title stays Regular
+   Contrast, measured: white on Smart Purple 8.5:1; ink on Accent Green 8.2:1 (never white on green, 2.1:1); green
+   type only large and only on purple (4.0:1, never on white, 2.1:1); white at 62% on purple 4.3:1 (large type only). */
+
+:root{
+  --green:#4ECA5F;              /* Accent Green (p19): buttons and the hero's full stop, nothing else */
+  --green-hover:#6FD67E;        /* lighter on hover, so the ink text gains contrast (9.6:1) */
+  --line-dark:rgba(255,255,255,.24);  /* keylines on Smart Purple (16% vanished on the brighter ground) */
+  --on-dark:rgba(255,255,255,.85);    /* secondary text on Smart Purple, 6.7:1 */
+  --surface:#F1EAF3;            /* the light band is Smart Purple's 10% tint (p19: "tints of the Smart Purple can be used") */
+  --muted-2:#6E6774;            /* inactive tabs: 4.6:1 on the tint (V2's #756E7B is 4.2:1 on it) */
+}
+/* keylines on the tinted bands take the purple family, so they still read on the tint */
+.section--tint{--line:#DCCCE2}
+
+/* ---------- Buttons: Accent Green with ink type ---------- */
+.btn--green,.nav__cta,.nav.is-solid .nav__cta{background:var(--green);color:var(--ink)}
+.btn--green:hover,.nav__cta:hover,.nav.is-solid .nav__cta:hover{background:var(--green-hover)}
+.mmenu{background:var(--purple)}
+
+/* ---------- 01 Hero: Smart Purple, left-aligned, the Precision Points build ---------- */
+.hero{background:var(--purple)}
+.hero__field{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+/* left-aligned, the guidelines' default (p24) and the punchier read; the field fills the open side */
+.hero__inner{justify-content:flex-start}
+.hero__copy{text-align:left;align-items:flex-start}
+.hero__cue{left:0;margin-left:-22px}                 /* its line on the copy's left edge, as V2 on phones */
+/* the full stop in Accent Green: the one key detail p21 allows in a headline, and the point the field grows from */
+.hero__stop{color:var(--green)}
+.hero__sub{max-width:30ch}
+
+/* ---------- 01b Film band: on the hero's purple, the film in the p28 treatment ---------- */
+.film,.reveal.is-pinned>.film{background:var(--purple)}
+.film__frame{background:#4A1F5C}
+.film__frame video{filter:grayscale(1) brightness(1.5) contrast(1.12)}
+/* p28: "Convert the colour profile to greyscale. Overlay a Smart Purple layer. Use a multiply blend mode." At full
+   strength the film went muddy, purple-black on purple. p28's own finished example is lighter (a lilac sky over a
+   deep purple road). So the greyscale is lifted first (the containers are mid-grey, which a multiply turns murky) and
+   the layer is 70%: the containers land lilac, the gaps between them deep purple, and the frame reads clearly against
+   the ground (Luke: dull imagery is a fail) */
+.film__frame::after{content:"";position:absolute;inset:0;background:var(--purple);mix-blend-mode:multiply;opacity:.7;pointer-events:none}
+
+/* ---------- 03 How it works: the statement band ---------- */
+.how{background:var(--purple);color:var(--white)}
+/* the title is the page's big-type moment (Nubank's statement bands): our two lines quieter, the visitor's in white */
+.how .h2{font-size:clamp(42px,6vw,1440px * .06);line-height:1.02;letter-spacing:-.028em;color:rgba(255,255,255,.62)}
+.how .h2 .hl{color:var(--white)}
+.step__num{display:block;margin-bottom:12px;font-family:var(--sans-display);font-weight:700;font-size:var(--fs-label);line-height:1;letter-spacing:.06em;color:var(--tint);font-variant-numeric:tabular-nums}
+.how .step__title{color:var(--white)}
+.how .step p{color:var(--on-dark)}
+.how .step+.step::before{background:var(--line-dark)}
+.how .how__note{border-top-color:var(--line-dark);color:var(--white)}
+@media (max-width:899.98px){.how .step,.how .step+.step{border-top-color:var(--line-dark)}}
+/* tablet rows (diagram left, words right): the number, title and line stack in the right column, centred as a group
+   on the diagram */
+@media (max-width:899.98px) and (min-width:600px){
+  .how .step__fig{grid-row:1 / span 3}
+  .step__num{grid-column:2;grid-row:1;align-self:end}
+  .how .step__title{grid-column:2;grid-row:2;align-self:auto}
+  .how .step p{grid-column:2;grid-row:3;align-self:start}
+}
+/* phones: the tablet row's align-items:center carried into the phone column and centred each step's title under a
+   left-aligned paragraph (found in V3's QA, 1 Dec; V1 and V2 have it too). Everything in the column starts on the left */
+@media (max-width:599.98px){.step{align-items:stretch}}
+/* the diagrams in white on purple (p32: Precision Points are Smart Purple or Minimal White) */
+.how .pp-dot{fill:rgba(255,255,255,.26)}
+.how .pp-fill,.how .pp-head{fill:var(--white)}
+.how .pp-ring,.how .pp-frame{stroke:var(--white)}
+
+/* ---------- 04 Timeline: the p35 vocabulary ---------- */
+.capital .timeline__track::before{opacity:.9}
+.tl-bar--held{height:12px;margin-top:-6px;border-radius:6px;background:var(--purple)}
+.tl-bar--gap{height:40px;margin-top:-20px;border:0;border-radius:var(--radius);background:#E2D5E8}
+.tl-bar--gap span{padding:5px 11px 6px;border-radius:999px;background:var(--purple);color:var(--white);font-family:var(--sans-display);font-weight:700;letter-spacing:.01em;line-height:1}
+.tl-pin{width:14px;height:14px;margin:-7px 0 0 -7px;border:2px solid var(--purple);background:var(--white)}
+.tl-pin--in,.tl-pin--ours{background:var(--purple)}
+
+/* ---------- 05 Why: on Smart Purple ---------- */
+.why{background:var(--purple)}
+.o6__btn,.o6__btn:disabled{background:rgba(255,255,255,.14)}
+.o6__btn:hover{background:rgba(255,255,255,.24)}
+.card__for{font-family:var(--sans-display);font-weight:700;letter-spacing:.01em}
+/* the p30 icon style: a stronger line, round ends, a blend from clear to solid (gradient in index.html) */
+.card__icon{stroke:url(#v3-icon-blend);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- 07 Backing: the number moment ---------- */
+.stat__num{font-size:clamp(52px,6.6vw,1440px * .066);line-height:1;letter-spacing:-.03em}
+.stat__label{margin-top:18px}
+
+/* ---------- 09 Contact banner: Film B in the p28 treatment ---------- */
+.cta{background:var(--purple)}
+.cta::before{display:none}
+.cta__film{position:absolute;inset:0;z-index:-1;overflow:clip}
+.cta__media{position:absolute;inset:-8% 0;will-change:transform}
+.cta__media video{width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.05) brightness(1.05)}
+/* full strength here: the brightest frame is Smart Purple itself, so the white type never drops under 8.5:1 */
+.cta__film::after{content:"";position:absolute;inset:0;background:var(--purple);mix-blend-mode:multiply}
+
+/* ---------- Cursor on the purple grounds: a white point, like the field's ---------- */
+@media (hover:hover) and (pointer:fine){.cursor.is-dark .cursor__dot{background:var(--white)}}
+
+@media (prefers-reduced-motion:reduce){.cta__media{inset:0}}
