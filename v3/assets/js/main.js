@@ -1,4 +1,5 @@
-/* V2 copy of site/assets/js/main.js (Charlotte's amends, 25 Nov); changes marked "V2". V1 is untouched. */
+/* V2 copy of site/assets/js/main.js (Charlotte's amends, 25 Nov); changes marked "V2". V1 is untouched.
+   V3 copy (1 Dec): the review's fixes are marked "V3 review": Pause motion, and the contact banner's still loaded late. */
 /* Invensa homepage behaviour. Vanilla, no build step: each block maps to one Astro component. */
 (function () {
   'use strict';
@@ -8,6 +9,14 @@
   var PROOF = true; // proof build: links to pages not yet designed show a note instead of a 404
   var $ = function (s, c) { return (c || document).querySelector(s); };
   var $$ = function (s, c) { return [].slice.call((c || document).querySelectorAll(s)); };
+
+  /* V3 review: "Pause motion" (WCAG 2.2.2). The choice is remembered per visitor and set before anything starts, so a
+     visitor who paused never sees the field build or a film play. html.motion-paused is read by precision-points.js
+     and pressure-anims.js too */
+  var MOTION_KEY = 'invensa-motion';
+  function motionPaused() { return doc.classList.contains('motion-paused'); }
+  try { if (localStorage.getItem(MOTION_KEY) === 'paused') doc.classList.add('motion-paused'); } catch (e) {}
+  var fields = [], films = [];
 
   /* ---------- Smooth scroll (Lenis) ---------- */
   var lenis = null;
@@ -109,10 +118,41 @@
   function go() {
     if (started) return; started = true;
     if (hero) hero.classList.add('is-ready');
-    if (window.PrecisionPoints) window.PrecisionPoints.init();
+    if (window.PrecisionPoints) fields = window.PrecisionPoints.init() || [];
+    heroFilm();
   }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(go);
   setTimeout(go, 1400);
+
+  /* ---------- V3: Film B as the hero's background layer (Luke, 1 Dec: "a background layer that fades in after 2.3
+     seconds"). Loaded only once the intro starts, so it never delays the first paint; it fades in 2.3s after the intro
+     starts, or as soon after as it can play. Plays only while the hero is on screen. Reduced motion, and a visitor who
+     has paused motion, get its still instead (the fade-in itself is CSS, .hero__film.is-on) ---------- */
+  function heroFilm() {
+    var box = $('[data-hero-film]'), video = box && $('video', box);
+    if (!video) return;
+    var FADE_AT = 2300, t0 = performance.now(), shown = false, loaded = false;
+    var still = (window.matchMedia('(max-width: 699px)').matches && video.getAttribute('data-poster-portrait')) || video.getAttribute('data-poster');
+    var film = { video: video, seen: true };
+    films.push(film);
+    function show() { if (shown) return; shown = true; box.classList.add('is-on'); }
+    function showStill() { if (still && video.getAttribute('poster') !== still) video.poster = still; show(); }
+    function whenDue(fn) { setTimeout(fn, Math.max(0, t0 + FADE_AT - performance.now())); }
+    function load() { if (loaded) return; loaded = true; $$('source', video).forEach(function (s) { s.src = s.getAttribute('data-src'); }); video.load(); }
+    film.play = function () {
+      if (motionPaused()) { whenDue(showStill); return; }
+      load(); var p = video.play(); if (p && p.catch) p.catch(function () {});
+    };
+    if (RM) { showStill(); return; }
+    video.addEventListener('playing', function () { whenDue(show); });
+    if (motionPaused()) whenDue(showStill); else film.play();
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) {
+        film.seen = es[0].isIntersecting;
+        if (film.seen) film.play(); else video.pause();
+      }, { threshold: .15 }).observe(box.closest('.hero') || box);
+    }
+  }
 
   /* ---------- Reveal on scroll: once, with a gentle stagger for siblings arriving together ---------- */
   var reveals = $$('[data-reveal]');
@@ -144,16 +184,26 @@
   $$('[data-video]').forEach(function (box) {
     var video = $('video', box), media = $('[data-parallax]', box), loaded = false;
     if (!video) return;
-    if (window.matchMedia('(max-width: 699px)').matches && video.getAttribute('data-poster-portrait')) video.poster = video.getAttribute('data-poster-portrait');
+    var phone = window.matchMedia('(max-width: 699px)').matches, portrait = video.getAttribute('data-poster-portrait');
+    // V3 review: a film with data-poster (the contact banner, at the foot of the page) gets its still only when it comes
+    // near, so it no longer loads before first paint. A film with a poster attribute behaves as before
+    var lazyPoster = video.getAttribute('data-poster');
+    function poster() { var src = (phone && portrait) || lazyPoster; if (src && video.getAttribute('poster') !== src) video.poster = src; }
+    if (!lazyPoster && phone && portrait) video.poster = portrait;
     function load() { if (loaded) return; loaded = true; $$('source', video).forEach(function (s) { s.src = s.getAttribute('data-src'); }); video.load(); }
-    if (RM) return;   // poster only: no download, no motion
+    var film = { video: video, seen: false };
+    films.push(film);
+    function play() { if (motionPaused()) return; var p = video.play(); if (p && p.catch) p.catch(function () {}); }
+    film.play = play;
     if ('IntersectionObserver' in window) {
-      new IntersectionObserver(function (es) { if (es[0].isIntersecting) load(); }, { rootMargin: '800px 0px' }).observe(box);
+      new IntersectionObserver(function (es) { if (es[0].isIntersecting) { poster(); if (!RM) load(); } }, { rootMargin: '800px 0px' }).observe(box);
+      if (RM) return;   // the still only: no download, no motion
       new IntersectionObserver(function (es) {
-        if (es[0].isIntersecting) { load(); var p = video.play(); if (p && p.catch) p.catch(function () {}); }
+        film.seen = es[0].isIntersecting;
+        if (film.seen) { load(); play(); }
         else video.pause();
       }, { threshold: .15 }).observe(box);
-    } else { load(); video.play(); }
+    } else { poster(); if (RM) return; load(); play(); }
     if (media) {
       var par = function () {
         var r = box.getBoundingClientRect(), vh = window.innerHeight;
@@ -165,6 +215,29 @@
       par();
     }
   });
+
+  /* ---------- V3 review: Pause motion. Stops the hero field (it settles to a still with two or three lines), the three
+     drawings (each shows its finished still), both films and the scroll cue; Play resumes whatever is on screen ---------- */
+  var mBtn = $('[data-motion-toggle]');
+  function onScreen(el) { var r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < window.innerHeight && r.width > 0; }
+  function setMotion(paused, save) {
+    doc.classList.toggle('motion-paused', paused);
+    if (mBtn) { mBtn.setAttribute('aria-pressed', paused ? 'true' : 'false'); mBtn.textContent = paused ? 'Play motion' : 'Pause motion'; }
+    if (paused) {
+      fields.forEach(function (f) { if (f.still) f.still(); });
+      pressures.forEach(function (a) { if (a.pause) { a.pause(); a.render(a.still); } });
+      films.forEach(function (f) { f.video.pause(); });
+    } else {
+      fields.forEach(function (f) { if (f.resume) f.resume(); });
+      pressures.forEach(function (a) { if (a.play && onScreen(a.svg)) a.play(); });
+      films.forEach(function (f) { if (f.seen) f.play(); });
+    }
+    if (save) { try { localStorage.setItem(MOTION_KEY, paused ? 'paused' : 'on'); } catch (e) {} }
+  }
+  if (mBtn) {
+    setMotion(motionPaused(), false);
+    mBtn.addEventListener('click', function () { setMotion(!motionPaused(), true); });
+  }
 
   /* ---------- Who it's for: tabs at 900px and up, accordion below ---------- */
   var aud = $('[data-tabs]');

@@ -21,8 +21,8 @@
 <meta property="og:image:alt" content="Invensa. Inventory on demand.">
 <meta name="twitter:card" content="summary_large_image">
 
-<link rel="icon" href="favicon.svg?v=202612011228" type="image/svg+xml">
-<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png?v=202612011228">
+<link rel="icon" href="favicon.svg?v=202612011345" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png?v=202612011345">
 
 <!-- Type (V2): Red Hat Display Regular for every title (the brand's lead face, guidelines p23) + Red Hat Text for body copy. Self-host for production.
      V3: Red Hat Display Bold added for small labels only (step numbers, chips, audience lines), as guidelines p23 and p24 allow. -->
@@ -30,13 +30,13 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400;700&family=Red+Hat+Text:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/lenis@1.1.13/dist/lenis.css">
-<link rel="stylesheet" href="assets/css/main.css?v=202612011228">
-<link rel="stylesheet" href="assets/css/motion.css?v=202612011228">
-<link rel="stylesheet" href="assets/css/brand.css?v=202612011228">
-<link rel="stylesheet" href="assets/css/why.css?v=202612011228">
-<link rel="stylesheet" href="assets/css/pressure-anims.css?v=202612011228">
+<link rel="stylesheet" href="assets/css/main.css?v=202612011345">
+<link rel="stylesheet" href="assets/css/motion.css?v=202612011345">
+<link rel="stylesheet" href="assets/css/brand.css?v=202612011345">
+<link rel="stylesheet" href="assets/css/why.css?v=202612011345">
+<link rel="stylesheet" href="assets/css/pressure-anims.css?v=202612011345">
 <!-- V3 (guidelines-led challenger, 1 Dec): every V3 change lives in v3.css, loaded last, so the diff from V2 is one file. Rationale: docs/v3-direction.md -->
-<link rel="stylesheet" href="assets/css/v3.css?v=202612011228">
+<link rel="stylesheet" href="assets/css/v3.css?v=202612011345">
 <script>document.documentElement.classList.add('js')</script>
 <!-- PROOF GATE (tools/proof/build_proof.py). A curtain for the client proof, not security. Remove for launch. -->
 <script>window.__gate={k:'invensa-proof',h:'caf39b231ebf961b33b4b5b5ce32ac3bae9cfb18de3ba01099fcd5b3565ba15f'};(function(){try{if(localStorage.getItem(__gate.k)===__gate.h||sessionStorage.getItem(__gate.k)===__gate.h)return}catch(e){}document.documentElement.classList.add('gated')})();</script>
@@ -153,11 +153,25 @@ html.gated .gate{display:grid;place-items:center;min-height:100vh;min-height:100
   <!-- V3: Smart Purple ground (guidelines p19, p20) and the Precision Points field back in the hero, now with the
        guidelines' own motion storyboard (p32): the headline's full stop seeds one row of points, the row fills the
        grid, then the dynamic lines begin (precision-points.js, Build). Film B moves back to the contact banner. -->
-  <canvas class="hero__field" data-pp aria-hidden="true"></canvas>
+  <!-- V3 (Luke, 1 Dec: "they will still want the hero film in the hero as a background layer that fades in after 2.3
+       seconds"): Film B, as Charlotte asked for in V2, under the field. The field builds first on flat Smart Purple; at
+       2.3s the film fades in beneath it, greyscale on a Smart Purple multiply (p28), so the ground still reads as Smart
+       Purple. Loaded only once the intro starts (main.js), so it never delays the first paint; reduced motion and
+       "Pause motion" get the still instead. -->
+  <div class="hero__film" data-hero-film aria-hidden="true">
+    <div class="hero__media">
+      <video muted loop playsinline preload="none" data-poster="assets/video/cta-film-v2-poster.jpg?v=202612011345" data-poster-portrait="assets/video/cta-film-v2-portrait-poster.jpg?v=202612011345">
+        <source data-src="assets/video/cta-film-v2-portrait.mp4?v=202612011345" media="(max-width: 699px)" type="video/mp4">
+        <source data-src="assets/video/cta-film-v2-720.mp4?v=202612011345" media="(max-width: 900px)" type="video/mp4">
+        <source data-src="assets/video/cta-film-v2.mp4?v=202612011345" type="video/mp4">
+      </video>
+    </div>
+  </div>
+  <canvas class="hero__field" data-pp data-pp-intro="build" aria-hidden="true"></canvas>
 
   <div class="wrap hero__inner">
     <div class="hero__copy" data-pp-copy>
-      <h1 id="hero-title" class="hero__title" data-intro="2">Inventory <br aria-hidden="true">on demand<span class="hero__stop" data-pp-stop>.</span></h1>
+      <h1 id="hero-title" class="hero__title" data-intro="2">Inventory <br aria-hidden="true">on demand<span class="hero__stop pt" data-pp-stop>.</span></h1>
       <p class="hero__sub" data-intro="3">We buy and hold your critical inventory, and you pay when you pull it.</p>
       <div class="hero__actions" data-intro="4">
         <a class="btn btn--green" href="/contact/" data-unbuilt>Talk to us</a>
@@ -172,8 +186,8 @@ html.gated .gate{display:grid;place-items:center;min-height:100vh;min-height:100
   <div class="wrap hero__backers" data-intro="5" data-pp-floor>
     <p>Backed by Santander CIB and <span class="nw">Pemberton Asset Management</span>.</p>
     <ul class="backers" aria-label="Backers">
-      <li><img src="assets/logos/santander-white.png?v=202612011228" alt="Santander" width="774" height="136"></li>
-      <li><img src="assets/logos/pemberton-white.png?v=202612011228" alt="Pemberton Asset Management" width="1040" height="133"></li>
+      <li><img src="assets/logos/santander-white.png?v=202612011345" alt="Santander" width="774" height="136"></li>
+      <li><img src="assets/logos/pemberton-white.png?v=202612011345" alt="Pemberton Asset Management" width="1040" height="133"></li>
     </ul>
   </div>
 </section>
@@ -183,14 +197,16 @@ html.gated .gate{display:grid;place-items:center;min-height:100vh;min-height:100
      beneath the hero banner as the first section"). The line that was the hero's eyebrow is its title. Loads when near,
      plays only while seen (main.js [data-video]); reduced motion keeps the poster.
      The film drifts gently inside its frame as the page scrolls (Luke, 24 Nov: "subtle and classy parallax"). -->
-<section class="film section" id="film" data-theme="dark">
+<!-- V3 review (1 Dec): back on white with the film in full colour, as V1 and V2, so the purple hero lifts away to reveal
+     it (on purple the seam vanished) and the footage keeps its life (p28: "if in doubt, keep the photo in its original colours") -->
+<section class="film section" id="film">
   <!-- V2: the title is removed (Charlotte: "Remove the 'The next generation of VMI...' text"); the film stays. -->
   <div class="wrap">
     <div class="film__frame" data-video data-reveal aria-hidden="true">
       <div class="film__media" data-parallax>
-        <video muted loop playsinline preload="none" poster="assets/video/inventory-film-poster.jpg?v=202612011228">
-          <source data-src="assets/video/inventory-film-720.mp4?v=202612011228" media="(max-width: 900px)" type="video/mp4">
-          <source data-src="assets/video/inventory-film.mp4?v=202612011228" type="video/mp4">
+        <video muted loop playsinline preload="none" poster="assets/video/inventory-film-poster.jpg?v=202612011345">
+          <source data-src="assets/video/inventory-film-720.mp4?v=202612011345" media="(max-width: 900px)" type="video/mp4">
+          <source data-src="assets/video/inventory-film.mp4?v=202612011345" type="video/mp4">
         </video>
       </div>
     </div>
@@ -203,9 +219,9 @@ html.gated .gate{display:grid;place-items:center;min-height:100vh;min-height:100
      Three illustrated scenes (Luke approved, 23 Nov: "minimal but elegant and classy"). Each pressure is a short
      looping drawing in Invensa's own language (dot grid, straight gradient lines, points as stock), built by
      assets/js/pressure-anims.js into each [data-pressure] tile; the sentence underneath is the caption. -->
-<section class="challenge section" aria-labelledby="challenge-title">
+<section class="challenge section section--joined" aria-labelledby="challenge-title">
   <div class="wrap">
-    <h2 id="challenge-title" class="h2" data-reveal>Holding inventory <br class="br-d br-t" aria-hidden="true">has never cost more.</h2>
+    <h2 id="challenge-title" class="h2" data-reveal>Holding inventory <br class="br-d br-t" aria-hidden="true">has never cost more<span class="pt">.</span></h2>
 
     <ul class="scenes" role="list">
       <li class="scene" data-reveal>
@@ -227,7 +243,7 @@ html.gated .gate{display:grid;place-items:center;min-height:100vh;min-height:100
 <!-- ============ COMPONENT: HowItWorks (03) ============ -->
 <section class="how section" id="how-it-works" data-theme="dark" aria-labelledby="how-title">
   <div class="wrap">
-    <h2 id="how-title" class="h2" data-reveal>We buy it. <br class="br-m" aria-hidden="true">We hold it. <br class="br-d br-t br-m" aria-hidden="true"><span class="hl">You pull it.</span></h2>
+    <h2 id="how-title" class="h2" data-reveal>We buy it<span class="pt">.</span> <br class="br-m" aria-hidden="true">We hold it<span class="pt">.</span> <br class="br-d br-t br-m" aria-hidden="true"><span class="hl">You pull it.</span></h2>
 
     <ol class="steps" role="list">
       <li class="step" data-reveal>
@@ -259,7 +275,7 @@ html.gated .gate{display:grid;place-items:center;min-height:100vh;min-height:100
 <section class="capital section section--tint" id="working-capital" aria-labelledby="capital-title">
   <div class="wrap capital__grid">
     <div class="capital__copy">
-      <h2 id="capital-title" class="h2" data-reveal>You pay when <br class="br-d br-m br-xs-off" aria-hidden="true">your customer pays.</h2>
+      <h2 id="capital-title" class="h2" data-reveal>You pay when <br class="br-d br-m br-xs-off" aria-hidden="true">your customer pays<span class="pt">.</span></h2>
       <p class="lede" data-reveal>We settle your supplier on day one. You pay us when your customer pays you.</p>
     </div>
 
@@ -296,9 +312,9 @@ html.gated .gate{display:grid;place-items:center;min-height:100vh;min-height:100
   <h2 id="why-title" class="vh">Cost. Supply. Trust.</h2>
   <!-- V3: the icons take the guidelines' icon style (p30): a stronger line and a blend from clear to solid, like the
        Portal's own spirals. One gradient for all three, in the icons' 24-unit space (v3.css .card__icon). -->
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><linearGradient id="v3-icon-blend" gradientUnits="userSpaceOnUse" x1="3" y1="21" x2="21" y2="3"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".7" stop-color="#fff"/></linearGradient></defs></svg>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><linearGradient id="v3-icon-blend" gradientUnits="userSpaceOnUse" x1="3" y1="21" x2="21" y2="3"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset=".7" stop-color="#fff"/></linearGradient></defs></svg>
   <div class="wrap o6__head">
-    <p class="lead2">Three things every programme delivers, <br aria-hidden="true">through one ownership model.</p>
+    <p class="lead2">Three things every programme delivers, <br aria-hidden="true">through one ownership model<span class="pt">.</span></p>
     <div class="o6__nav">
       <button class="o6__btn o6__btn--prev" type="button" aria-label="Previous" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" aria-hidden="true"><path d="M20 12H5M11 6l-6 6 6 6"/></svg></button>
       <button class="o6__btn o6__btn--next" type="button" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button>
@@ -308,30 +324,30 @@ html.gated .gate{display:grid;place-items:center;min-height:100vh;min-height:100
     <ul class="o6__list" role="list" data-rv>
         <li class="card" style="--i:0">
           <picture>
-            <source media="(max-width: 699.98px)" srcset="assets/img/why/why-cost-card-portrait.jpg?v=202612011228" width="1060" height="1325">
-            <img class="card__img" src="assets/img/why/why-cost-card.jpg?v=202612011228" alt="" width="1600" height="1000" loading="lazy" draggable="false">
+            <source media="(max-width: 699.98px)" srcset="assets/img/why/why-cost-card-portrait.jpg?v=202612011345" width="1060" height="1325">
+            <img class="card__img" src="assets/img/why/why-cost-card.jpg?v=202612011345" alt="" width="1600" height="1000" loading="lazy" draggable="false">
           </picture>
           <p class="card__for">For finance and treasury</p>
           <svg class="card__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15.71 7.36A6.75 6.75 0 1 0 8.29 16.64"/><circle cx="14.5" cy="14" r="6.75"/><circle cx="14.5" cy="14" r="3.5"/></svg>
-          <div class="card__body"><h3 class="card__name">Cost.</h3><p class="card__text">Working capital is released from day one, with no new debt.</p></div>
+          <div class="card__body"><h3 class="card__name">Cost<span class="pt">.</span></h3><p class="card__text">Working capital is released from day one, with no new debt.</p></div>
         </li>
         <li class="card" style="--i:1">
           <picture>
-            <source media="(max-width: 699.98px)" srcset="assets/img/why/why-supply-card-portrait.jpg?v=202612011228" width="1060" height="1325">
-            <img class="card__img" src="assets/img/why/why-supply-card.jpg?v=202612011228" alt="" width="1600" height="1000" loading="lazy" draggable="false">
+            <source media="(max-width: 699.98px)" srcset="assets/img/why/why-supply-card-portrait.jpg?v=202612011345" width="1060" height="1325">
+            <img class="card__img" src="assets/img/why/why-supply-card.jpg?v=202612011345" alt="" width="1600" height="1000" loading="lazy" draggable="false">
           </picture>
           <p class="card__for">For procurement and supply chain</p>
           <svg class="card__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 3V21M20 3V21M4 11.5H20M4 20H20"/><rect x="6.5" y="6" width="5" height="5.5"/><rect x="12.5" y="7.5" width="4.5" height="4"/><rect x="7" y="14.5" width="10" height="5.5"/></svg>
-          <div class="card__body"><h3 class="card__name">Supply.</h3><p class="card__text">Your stock is reserved for you, and never sold to a higher bidder.</p></div>
+          <div class="card__body"><h3 class="card__name">Supply<span class="pt">.</span></h3><p class="card__text">Your stock is reserved for you, and never sold to a higher bidder.</p></div>
         </li>
         <li class="card" style="--i:2">
           <picture>
-            <source media="(max-width: 699.98px)" srcset="assets/img/why/why-trust-card-portrait.jpg?v=202612011228" width="800" height="1000">
-            <img class="card__img" src="assets/img/why/why-trust-card.jpg?v=202612011228" alt="" width="1600" height="1000" loading="lazy" draggable="false">
+            <source media="(max-width: 699.98px)" srcset="assets/img/why/why-trust-card-portrait.jpg?v=202612011345" width="800" height="1000">
+            <img class="card__img" src="assets/img/why/why-trust-card.jpg?v=202612011345" alt="" width="1600" height="1000" loading="lazy" draggable="false">
           </picture>
           <p class="card__for">For accounting and audit</p>
           <svg class="card__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.75L19.5 5.5V11c0 4.7-3.1 8.4-7.5 10.25C7.6 19.4 4.5 15.7 4.5 11V5.5Z"/><path d="M8.5 11.75L11 14.25L15.75 9.5"/></svg>
-          <div class="card__body"><h3 class="card__name">Trust.</h3><p class="card__text">Each programme is a ring-fenced true sale, built to stand up to audit.</p><a class="tlink tlink--light" data-unbuilt href="/contact/?topic=accounting-paper">Ask for our accounting paper</a></div>
+          <div class="card__body"><h3 class="card__name">Trust<span class="pt">.</span></h3><p class="card__text">Each programme is a ring-fenced true sale, built to stand up to audit.</p><a class="tlink tlink--light" data-unbuilt href="/contact/?topic=accounting-paper">Ask for our accounting paper</a></div>
         </li>
     </ul>
   </div>
@@ -345,7 +361,7 @@ html.gated .gate{display:grid;place-items:center;min-height:100vh;min-height:100
   <div class="who__stage">
   <div class="wrap">
     <div class="who__head">
-      <h2 id="who-title" class="h2" data-reveal>It solves a different problem <br class="br-d" aria-hidden="true">for every team involved.</h2>
+      <h2 id="who-title" class="h2" data-reveal>It solves a different problem <br class="br-d" aria-hidden="true">for every team involved<span class="pt">.</span></h2>
     </div>
 
     <div class="aud" data-tabs data-reveal>
@@ -356,7 +372,7 @@ html.gated .gate{display:grid;place-items:center;min-height:100vh;min-height:100
       <div class="aud__item">
         <button class="aud__tab" type="button" id="tab-treasury" aria-controls="panel-treasury">Treasury</button>
         <div class="aud__panel" id="panel-treasury" aria-labelledby="tab-treasury">
-          <h3>Release working capital without adding debt.</h3>
+          <h3>Release working capital without adding debt<span class="pt">.</span></h3>
           <p>Reduce the capital tied up in inventory and improve cash conversion, while keeping supply available when the business needs it.</p>
           <ul>
             <li>Lower days inventory outstanding</li>
@@ -369,7 +385,7 @@ html.gated .gate{display:grid;place-items:center;min-height:100vh;min-height:100
       <div class="aud__item">
         <button class="aud__tab" type="button" id="tab-procurement" aria-controls="panel-procurement">Procurement</button>
         <div class="aud__panel" id="panel-procurement" aria-labelledby="tab-procurement">
-          <h3>Secure supply without changing the supplier relationship.</h3>
+          <h3>Secure supply without changing the supplier relationship<span class="pt">.</span></h3>
           <p>You retain control of sourcing, pricing and supplier terms. Invensa provides the ownership and balance-sheet capacity.</p>
           <ul>
             <li>Your suppliers, your negotiated prices</li>
@@ -382,7 +398,7 @@ html.gated .gate{display:grid;place-items:center;min-height:100vh;min-height:100
       <div class="aud__item">
         <button class="aud__tab" type="button" id="tab-cfo" aria-controls="panel-cfo">CFO</button>
         <div class="aud__panel" id="panel-cfo" aria-labelledby="tab-cfo">
-          <h3>Support growth without inflating the balance sheet.</h3>
+          <h3>Support growth without inflating the balance sheet<span class="pt">.</span></h3>
           <p>A genuine true sale with IFRS 15 substance, built to survive audit, and reviewed with your accounting, legal and audit stakeholders before launch.</p>
           <ul>
             <li>A trade, not financing</li>
@@ -395,7 +411,7 @@ html.gated .gate{display:grid;place-items:center;min-height:100vh;min-height:100
       <div class="aud__item">
         <button class="aud__tab" type="button" id="tab-sales" aria-controls="panel-sales">Sales</button>
         <div class="aud__panel" id="panel-sales" aria-labelledby="tab-sales">
-          <h3>Sell from strength, not scarcity.</h3>
+          <h3>Sell from strength, not scarcity<span class="pt">.</span></h3>
           <p>Stock secured ahead of the market, so you never surrender revenue or margin to a squeeze.</p>
           <ul>
             <li>Quote with confidence on lead times</li>
@@ -407,7 +423,7 @@ html.gated .gate{display:grid;place-items:center;min-height:100vh;min-height:100
       <div class="aud__item">
         <button class="aud__tab" type="button" id="tab-accounting" aria-controls="panel-accounting">Accounting</button>
         <div class="aud__panel" id="panel-accounting" aria-labelledby="tab-accounting">
-          <h3>A structure that stands up to scrutiny.</h3>
+          <h3>A structure that stands up to scrutiny<span class="pt">.</span></h3>
           <p>A genuine true sale with IFRS 15 substance, designed to withstand audit. We set out the accounting treatment clearly and in advance.</p>
           <ul>
             <li>Treatment agreed before launch</li>
@@ -419,7 +435,7 @@ html.gated .gate{display:grid;place-items:center;min-height:100vh;min-height:100
       <div class="aud__item">
         <button class="aud__tab" type="button" id="tab-suppliers" aria-controls="panel-suppliers">Suppliers</button>
         <div class="aud__panel" id="panel-suppliers" aria-labelledby="tab-suppliers">
-          <h3>Paid upfront, on every order.</h3>
+          <h3>Paid upfront, on every order<span class="pt">.</span></h3>
           <p>Your suppliers are paid on despatch rather than on your payment terms, which strengthens your standing with them.</p>
           <ul>
             <li>Faster cash for your supply base</li>
@@ -436,11 +452,11 @@ html.gated .gate{display:grid;place-items:center;min-height:100vh;min-height:100
 <section class="backing section" aria-labelledby="backing-title">
   <div class="wrap">
     <div class="backing__head">
-      <h2 id="backing-title" class="h2" data-reveal>Santander CIB and Pemberton <br class="br-d br-t" aria-hidden="true">stand behind Invensa.</h2>
+      <h2 id="backing-title" class="h2" data-reveal>Santander CIB and Pemberton <br class="br-d br-t" aria-hidden="true">stand behind Invensa<span class="pt">.</span></h2>
       <!-- the backers' official logos under the line that names them (Luke, 24 Nov): one mid grey, the secondary-text grey -->
       <ul class="backing__logos" role="list" aria-label="Invensa's backers" data-reveal>
-        <li><img src="assets/logos/santander-grey.svg?v=202612011228" alt="Santander" width="816" height="144"></li>
-        <li><img src="assets/logos/pemberton-grey.png?v=202612011228" alt="Pemberton Asset Management" width="644" height="84"></li>
+        <li><img src="assets/logos/santander-grey.svg?v=202612011345" alt="Santander" width="816" height="144"></li>
+        <li><img src="assets/logos/pemberton-grey.png?v=202612011345" alt="Pemberton Asset Management" width="644" height="84"></li>
       </ul>
     </div>
 
@@ -477,11 +493,11 @@ html.gated .gate{display:grid;place-items:center;min-height:100vh;min-height:100
       <div class="suppliers__img">
         <!-- Adobe Stock 694820928, supplied by Luke 23 Nov (original in _source/stock). Crop set by object-position:
              both people and the tablet stay in frame, the aisle of pallets runs off to the left. -->
-        <img src="assets/img/suppliers-team-tablet.jpg?v=202612011228" srcset="assets/img/suppliers-team-tablet-1200.jpg?v=202612011228 1200w, assets/img/suppliers-team-tablet.jpg?v=202612011228 2400w" sizes="(max-width: 899.98px) 92vw, 46vw" alt="Two colleagues in a warehouse checking a tablet together, pallets of boxes stacked behind them" width="2400" height="1600" loading="lazy" decoding="async">
+        <img src="assets/img/suppliers-team-tablet.jpg?v=202612011345" srcset="assets/img/suppliers-team-tablet-1200.jpg?v=202612011345 1200w, assets/img/suppliers-team-tablet.jpg?v=202612011345 2400w" sizes="(max-width: 899.98px) 92vw, 46vw" alt="Two colleagues in a warehouse checking a tablet together, pallets of boxes stacked behind them" width="2400" height="1600" loading="lazy" decoding="async">
       </div>
     </figure>
     <div class="suppliers__copy">
-      <h2 id="suppliers-title" class="h3" data-reveal>For suppliers, we <br class="br-m" aria-hidden="true">are <br class="br-d" aria-hidden="true">a <span class="nw">third-party</span> <br class="br-m" aria-hidden="true">inventory partner.</h2>
+      <h2 id="suppliers-title" class="h3" data-reveal>For suppliers, we <br class="br-m" aria-hidden="true">are <br class="br-d" aria-hidden="true">a <span class="nw">third-party</span> <br class="br-m" aria-hidden="true">inventory partner<span class="pt">.</span></h2>
       <p data-reveal>We buy the stock you hold for key customers, so you are paid sooner and your credit limits go further.</p>
       <a class="tlink" href="/contact/?topic=supplier-programmes" data-unbuilt data-reveal>Talk to us about supplier programmes</a>
     </div>
@@ -490,21 +506,14 @@ html.gated .gate{display:grid;place-items:center;min-height:100vh;min-height:100
 
 <!-- ============ COMPONENT: ContactBanner (09) ============
      Reusable: also sits on How it works, Why not financing and Sectors (per copy deck). -->
-<section class="cta section" data-theme="dark" aria-labelledby="cta-title">
-  <!-- V3: the Precision Points field went back to the hero, so Film B returns here (as in V1), now in the guidelines'
-       own photo treatment (p28): greyscale under a Smart Purple multiply layer, in v3.css. Loads only when near, plays
-       only when seen, still poster for reduced motion; phones get the hand-reframed portrait cut. -->
-  <div class="cta__film" data-video aria-hidden="true">
-    <div class="cta__media" data-parallax>
-      <video muted loop playsinline preload="none" poster="assets/video/cta-film-v2-poster.jpg?v=202612011228" data-poster-portrait="assets/video/cta-film-v2-portrait-poster.jpg?v=202612011228">
-        <source data-src="assets/video/cta-film-v2-portrait.mp4?v=202612011228" media="(max-width: 699px)" type="video/mp4">
-        <source data-src="assets/video/cta-film-v2-720.mp4?v=202612011228" media="(max-width: 900px)" type="video/mp4">
-        <source data-src="assets/video/cta-film-v2.mp4?v=202612011228" type="video/mp4">
-      </video>
-    </div>
-  </div>
-  <div class="wrap cta__grid">
-    <h2 id="cta-title" class="h2" data-reveal>Start with a small <br class="br-d br-t" aria-hidden="true">first programme.</h2>
+<section class="cta section" data-theme="dark" aria-labelledby="cta-title" data-pp-root>
+  <!-- V3 (1 Dec): Film B moved up into the hero as its background layer, so the banner takes back the Precision Points
+       field, as Charlotte asked for in V2 ("We love the animated dots so can these be repurposed ... perhaps on the
+       'Start with small...'"), on flat Smart Purple. Its points arrive with a soft fade (not the hero's build, so no
+       transition plays twice), and its one line lands on this title's full stop. -->
+  <canvas class="cta__field" data-pp aria-hidden="true"></canvas>
+  <div class="wrap cta__grid" data-pp-copy>
+    <h2 id="cta-title" class="h2" data-reveal>Start with a small <br class="br-d br-t" aria-hidden="true">first programme<span class="cta__stop pt" data-pp-stop>.</span></h2>
     <div class="cta__side">
       <p data-reveal>We begin with one supplier and one warehouse, so you can see the benefit in your own numbers before you scale up.</p>
       <a class="btn btn--green" href="/contact/" data-unbuilt data-reveal>Talk to us</a>
@@ -554,6 +563,9 @@ html.gated .gate{display:grid;place-items:center;min-height:100vh;min-height:100
     <div class="footer__base">
       <p class="smallprint">© 2026 Invensa. All rights reserved. Figures in the capital model are illustrative and do not constitute an offer. Invensa does not provide accounting advice. Any treatment should be validated by the relevant auditors.</p>
       <ul class="footer__legal">
+        <!-- V3 review: one control that stops everything that moves on its own (the hero field, the three drawings, both
+             films, the scroll cue), remembered per visitor. WCAG 2.2.2. Hidden under reduced motion, where nothing moves -->
+        <li><button class="footer__motion" type="button" aria-pressed="false" data-motion-toggle>Pause motion</button></li>
         <li><a href="/terms-of-use/" data-unbuilt>Terms of Use</a></li>
         <li><a href="/privacy-policy/" data-unbuilt>Privacy Policy</a></li>
       </ul>
@@ -565,10 +577,10 @@ html.gated .gate{display:grid;place-items:center;min-height:100vh;min-height:100
 <div class="cursor is-hidden" aria-hidden="true"><span class="cursor__dot"></span></div>
 
 <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js" defer></script>
-<script src="assets/js/precision-points.js?v=202612011228" defer></script>
-<script src="assets/js/pressure-anims.js?v=202612011228" defer></script>
-<script src="assets/js/main.js?v=202612011228" defer></script>
-<script src="assets/js/motion.js?v=202612011228" defer></script>
-<script src="assets/js/why.js?v=202612011228" defer></script>
+<script src="assets/js/precision-points.js?v=202612011345" defer></script>
+<script src="assets/js/pressure-anims.js?v=202612011345" defer></script>
+<script src="assets/js/main.js?v=202612011345" defer></script>
+<script src="assets/js/motion.js?v=202612011345" defer></script>
+<script src="assets/js/why.js?v=202612011345" defer></script>
 </body>
 </html>

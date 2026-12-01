@@ -27,6 +27,9 @@
   function HeroField(canvas) {
     var hero = canvas.closest('[data-pp-root]') || canvas.parentElement;
     var topGuard = hero.classList.contains('hero') ? 76 : 0;               // the nav bar only matters at the top of the page
+    // V3: two intros. "build" (the hero, p32's storyboard from the full stop) or, by default, the soft radial arrival V2
+    // used, so the contact banner's field never repeats the hero's transition
+    var BUILD = canvas.getAttribute('data-pp-intro') === 'build';
     var ctx = canvas.getContext('2d');
     var W, H, dpr, sp, cols, rows, ox, oy, dots, grid, cache, exclude, floorY, sheen, SR;
     var lines = [], nextSpawn = 0, t0 = 0, raf = 0, running = false, introDone = false, visible = true;
@@ -75,7 +78,8 @@
           var c = .45 + .55 * clamp(Math.hypot(ex, ey) / (sp * 2.5), 0, 1);
           var di = Math.abs(i - oi), dj = Math.abs(j - oj);
           // the row first, outward from the full stop; then the grid fills out from the row, a beat behind it
-          var delay = dj === 0 ? ROW0 + di * RSTEP : ROW0 + di * RSTEP * .55 + GAP + dj * GSTEP;
+          var delay = !BUILD ? Math.hypot(x - W / 2, (y - (exclude.y0 + exclude.y1) / 2) * 1.3) / Math.hypot(W / 2, H / 2) * 1200
+            : dj === 0 ? ROW0 + di * RSTEP : ROW0 + di * RSTEP * .55 + GAP + dj * GSTEP;
           var p = { x: x, y: y, i: i, j: j, a: a, c: c, delay: delay };
           dots.push(p); grid[i + ',' + j] = p;
           if (delay + FADE > introEnd) introEnd = delay + FADE;
@@ -267,7 +271,13 @@
       }
     }
 
-    function start() { if (running || RM) return; running = true; raf = requestAnimationFrame(frame); }
+    // V3 review: while motion is paused (main.js, html.motion-paused) the field shows its still: the grid and two or three lines
+    function paused() { return document.documentElement.classList.contains('motion-paused'); }
+    function start() {
+      if (running || RM) return;
+      if (paused()) { introDone = true; lines = []; drawStatic(); return; }
+      running = true; raf = requestAnimationFrame(frame);
+    }
     function stop() { running = false; cancelAnimationFrame(raf); }
 
     function drawStatic() {
@@ -309,7 +319,11 @@
       grain.style.backgroundImage = 'url(' + g.toDataURL('image/png') + ')';
     }
 
-    return { start: start, stop: stop };
+    return {
+      start: start, stop: stop,
+      still: function () { stop(); introDone = true; lines = []; drawStatic(); },
+      resume: function () { if (visible && !document.hidden) { lines = []; nextSpawn = 0; start(); } }
+    };
   }
 
   /* ------------------------------------------------------------------ */
@@ -342,37 +356,49 @@
      The stock is a 3x3 block (Luke, 23 Nov: "wouldn't these be nicer as 4x4 or 3x3 grids, not 4x3"). 3x3 rather than
      4x4 because a square of three has a middle row, so the flow line enters and leaves along the block's centre line
      and the hold frame sits dead centre in the field; four rows has no middle row, and would make each figure 20% taller.
-     The field is 9 by 5 points with one full spacing of margin each side, so the block centres exactly. */
+     The field is 9 by 5 points with one full spacing of margin each side, so the block centres exactly.
+     V3 review (1 Dec): drawn on the hero's grid. The SVG is drawn at the column's real pixel width, 1:1, with the hero
+     field's 30px pitch and point size, five rows tall (150px) and as many columns as the width holds, the block centred
+     on the pitch. So each frame is a strip of the hero's field doing the work, not a separate picture scaled to fit.
+     Redrawn (in its finished state) if the column's width changes. */
   function step(host) {
     var type = host.getAttribute('data-step');
-    var s = svg(400, 200), sx = 40, x0 = 40, y0 = 20, N = 3, c0 = 3;
+    var old = host.querySelector('svg'); if (old) host.removeChild(old);
+    var W = Math.max(240, Math.round(host.getBoundingClientRect().width || 300)); host.__w = W; host.__vw = window.innerWidth;
+    // the hero field's own pitch at this screen width (HeroField.build: 30 from 1100px, 28 from 700, 24 below)
+    var vw = window.innerWidth, sx = vw >= 1100 ? 30 : vw >= 700 ? 28 : 24;
+    var ROWS = 5, H = sx * ROWS, cols = Math.floor(W / sx), N = 3;
+    host.style.height = H + 'px';
+    var x0 = (W - (cols - 1) * sx) / 2, y0 = sx / 2, c0 = Math.floor((cols - N) / 2);
+    var s = svg(W, H);
     var bx0 = x0 + c0 * sx, bx1 = bx0 + (N - 1) * sx, by0 = y0 + sx, cy0 = y0 + 2 * sx;   // block edges and the middle row
     var block = function (i, j) { return i >= c0 && i < c0 + N && j >= 1 && j <= N; };
-    for (var j = 0; j < 5; j++) for (var i = 0; i < 9; i++) {
+    for (var j = 0; j < ROWS; j++) for (var i = 0; i < cols; i++) {
       var cx = x0 + i * sx, cy = y0 + j * sx;
-      if (!block(i, j)) { el('circle', { cx: cx, cy: cy, r: 2, class: 'pp-dot' }, s); continue; }
+      if (!block(i, j)) { el('circle', { cx: cx, cy: cy, r: 1.4, class: 'pp-dot' }, s); continue; }
       var col = i - c0, row = j - 1;
       if (type === 'buy') {
-        el('circle', { cx: cx, cy: cy, r: 2, class: 'pp-dot' }, s);
-        el('circle', { cx: cx, cy: cy, r: 3.6, class: 'pp-fill pp-in', style: '--d:' + (.9 + col * .18 + row * .06).toFixed(2) + 's' }, s);
+        el('circle', { cx: cx, cy: cy, r: 1.4, class: 'pp-dot' }, s);
+        el('circle', { cx: cx, cy: cy, r: 3.2, class: 'pp-fill pp-in', style: '--d:' + (.9 + col * .18 + row * .06).toFixed(2) + 's' }, s);
       } else if (type === 'hold') {
-        el('circle', { cx: cx, cy: cy, r: 3.6, class: 'pp-fill' }, s);
+        el('circle', { cx: cx, cy: cy, r: 3.2, class: 'pp-fill' }, s);
       } else {
         // the front column goes first, then the top of the next: drawn down in order, as stock is
         var pulled = (col === N - 1) || (col === N - 2 && row === 0);
         if (pulled) {
-          el('circle', { cx: cx, cy: cy, r: 3, class: 'pp-ring' }, s);
-          el('circle', { cx: cx, cy: cy, r: 3.6, class: 'pp-fill pp-out', style: '--d:' + (.5 + (N - 1 - col) * .3 + row * .1).toFixed(2) + 's' }, s);
+          el('circle', { cx: cx, cy: cy, r: 2.7, class: 'pp-ring' }, s);
+          el('circle', { cx: cx, cy: cy, r: 3.2, class: 'pp-fill pp-out', style: '--d:' + (.5 + (N - 1 - col) * .3 + row * .1).toFixed(2) + 's' }, s);
         } else {
-          el('circle', { cx: cx, cy: cy, r: 3.6, class: 'pp-fill' }, s);
+          el('circle', { cx: cx, cy: cy, r: 3.2, class: 'pp-fill' }, s);
         }
       }
     }
-    // equal 16px clearance from the frame to the field points on every side
-    var pad = 24;
-    if (type === 'buy') dynLine(s, 0, cy0, bx0 - 28, cy0, .1);
+    // the frame sits midway between the block and the next ring of points (half a pitch clear of both); the lines stop
+    // 0.7 of a pitch short of the block, so they read as arriving and leaving rather than touching the stock
+    var pad = sx / 2;
+    if (type === 'buy') dynLine(s, 0, cy0, bx0 - sx * .7, cy0, .1);
     if (type === 'hold') el('rect', { x: bx0 - pad, y: by0 - pad, width: bx1 - bx0 + pad * 2, height: (N - 1) * sx + pad * 2, rx: 2, class: 'pp-frame', pathLength: 1, style: '--d:.2s' }, s);
-    if (type === 'pull') dynLine(s, bx1 + 28, cy0, 400, cy0, .4);
+    if (type === 'pull') dynLine(s, bx1 + sx * .7, cy0, W, cy0, .4);
     host.appendChild(s);
   }
 
@@ -386,13 +412,19 @@
 
   window.PrecisionPoints = {
     init: function () {
-      var c = document.querySelector('[data-pp]');
-      var field = c ? HeroField(c) : null;
+      // V3: every [data-pp] canvas gets its own field (the hero's and the contact banner's); main.js gets them all back
+      var fields = [].slice.call(document.querySelectorAll('[data-pp]')).map(HeroField);
       var steps = [].slice.call(document.querySelectorAll('[data-step]'));
       steps.forEach(step);
       var wrap = document.querySelector('.steps');
       if (wrap) inView([wrap], function () { steps.forEach(function (n) { n.classList.add('is-in'); }); });
-      return field;
+      // V3 review: the frames are drawn at their real width, so a new width means a redraw (already finished if seen)
+      var srt;
+      window.addEventListener('resize', function () {
+        clearTimeout(srt);
+        srt = setTimeout(function () { steps.forEach(function (n) { if (Math.abs(n.getBoundingClientRect().width - (n.__w || 0)) > 1 || n.__vw !== window.innerWidth) step(n); }); }, 160);
+      });
+      return fields;
     }
   };
 })();

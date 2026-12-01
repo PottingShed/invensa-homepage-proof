@@ -323,7 +323,8 @@
       a.render(e < 0 ? 0 : e % a.duration);
       raf = requestAnimationFrame(tick);
     }
-    function play() { if (running) return; running = true; t0 = null; raf = requestAnimationFrame(tick); }
+    // V3 review: while the visitor has paused motion (main.js, html.motion-paused) a tile coming on screen shows its finished still
+    function play() { if (running) return; if (document.documentElement.classList.contains('motion-paused')) { a.render(a.still); return; } running = true; t0 = null; raf = requestAnimationFrame(tick); }
     function pause() { if (!running) return; running = false; cancelAnimationFrame(raf); }
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(function (es) { es.forEach(function (e) { e.isIntersecting ? play() : pause(); }); },
