@@ -30,8 +30,27 @@
   'use strict';
   var NS = 'http://www.w3.org/2000/svg';
   // Smart Purple and its tints only (round 4): p20 areas, p35 (--tint) dots and hatch, p55 what used to be
-  var C = { ground: '#F7F5F8', p20: '#E2D5E8', tint: '#CDB6D6', was: '#B08DBF', purple: '#702F8A', white: '#FFFFFF', ink: '#1F1823' };
-  C.dot = C.tint; C.hatch = C.tint; C.land = C.p20; C.tone = C.p20;
+  var LIGHT = { ground: '#F7F5F8', p20: '#E2D5E8', tint: '#CDB6D6', was: '#B08DBF', purple: '#702F8A', white: '#FFFFFF', ink: '#1F1823', rise: '#8B5AA1' };
+  LIGHT.dot = LIGHT.tint; LIGHT.hatch = LIGHT.tint; LIGHT.land = LIGHT.p20; LIGHT.tone = LIGHT.p20;
+  var C = LIGHT;
+  /* V3-1 to V3-3 (1 Dec, Luke: "more of a dark mode feel with more purple"): a tile on a dark band is drawn the way the
+     How it works diagrams are, white on the band's own purple (p32: Precision Points "only use Smart Purple, or Minimal
+     White"). The tile keeps a faint panel, white at 6% over the band, as V3's light tiles sit on #F7F5F8 (without one,
+     the map and the credit zone end in hard cuts at the tile's edge); the three tints become white at 14%, 32% and 55%
+     over the band; what was Smart Purple (lines, chips, the moving stock) is white, and what was white inside them
+     takes the panel. V3 itself has no dark Challenge band, so it keeps LIGHT and draws exactly as before. */
+  function darkPalette(host) {
+    var band = host.closest('[data-theme="dark"]');
+    if (!band) return LIGHT;
+    var m = getComputedStyle(band).backgroundColor.match(/\d+(\.\d+)?/g) || [112, 47, 138];
+    var g = [+m[0], +m[1], +m[2]];
+    var mix = function (a) {                                                    // white at a over the ground, as a solid hex
+      return '#' + g.map(function (v) { var c = Math.round(255 * a + v * (1 - a)); return (c < 16 ? '0' : '') + c.toString(16); }).join('');
+    };
+    var P = { ground: mix(.06), p20: mix(.14), tint: mix(.32), was: mix(.55), purple: '#FFFFFF', white: mix(.06), ink: '#FFFFFF', rise: mix(.72) };
+    P.dot = P.tint; P.hatch = P.tint; P.land = P.p20; P.tone = P.p20;
+    return P;
+  }
   var FONT = "'Red Hat Text', 'Helvetica Neue', Arial, sans-serif";
   var D = 8;                                                                    // every loop, seconds
   var uid = 1000;                                                                 // ids clear of round 3's, so both can share the compare page
@@ -147,7 +166,7 @@
     // the rise: Smart Purple, a touch lighter at its foot, so it reads as made rather than flat
     var rg = 'pr' + (++uid), g0 = el('linearGradient', { id: rg, gradientUnits: 'userSpaceOnUse', x1: 0, y1: oldTop - 90, x2: 0, y2: oldTop }, defs(svg));
     el('stop', { offset: 0, 'stop-color': C.purple }, g0);
-    el('stop', { offset: 1, 'stop-color': '#8B5AA1' }, g0);
+    el('stop', { offset: 1, 'stop-color': C.rise }, g0);
     var bars = cols.map(function (x, c) {
       el('path', { d: topRounded(x - bw / 2, oldTop, bw, h0, 2), fill: C.p20 }, svg);
       return { p: el('path', { d: 'M0 0', fill: 'url(#' + rg + ')' }, svg), x: x - bw / 2, c: c, rise: rise[c] };
@@ -309,7 +328,9 @@
 
   // offset: seconds this tile runs behind the first, so a row of tiles cascades left to right
   function mount(host, offset) {
+    C = darkPalette(host);                                                      // every colour is set while the tile is built
     var a = BUILD[host.getAttribute('data-pressure')]();
+    C = LIGHT;
     offset = offset || 0;
     host.appendChild(a.svg);
     var g = document.createElement('span'); g.className = 'pressure-anim__grain'; g.setAttribute('aria-hidden', 'true');

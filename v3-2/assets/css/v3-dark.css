@@ -1,0 +1,90 @@
+/* V3-1, V3-2 and V3-3 (1 Dec 2026): V3 in dark mode, three routes for the client to compare.
+   Luke, on V3 beside V2: "is this different enough from the v2 now though? i feel like it needs more of a dark mode
+   feel with more purple", "(purple being the darker background or made a darker shade of purple for differentiation
+   if brand guidelines allow", then "can you build all as v3-1 v3-2 and v3-3".
+
+   Each page is V3 (site/v3/: the same copy, order, grid, components and files) plus this one file, loaded last. The
+   pages are written from site/v3/index.html by tools/v3-dark/make_versions.py, which marks every band that turns dark
+   with data-theme="dark" (so the focus ring, the cursor and the Challenge illustrations follow it) and names the route
+   on <html>:
+     v3d-1  Smart Purple throughout: every band on #702F8A, a keyline between neighbours on the same ground
+     v3d-2  as 1, but the teams band keeps V3's light tint (p20: "use large areas of white text on Smart Purple with
+            care"; it is the page's most copy-heavy band)
+     v3d-3  Smart Purple alternating with a deeper purple, #590F77: the darkest step in the guidelines' own data artwork
+            (p35, the 2029 bar and the 30.5 chip). It is not a named palette colour, so it is flagged in docs/decisions.md
+   The hero, How it works, Why and the contact banner are Smart Purple in all three, as in V3, so Precision Points only
+   ever sit on Smart Purple.
+
+   Contrast, measured: white on Smart Purple 8.5:1, on the deeper purple 11.9:1. Body copy at 85% white 6.7:1 and
+   8.9:1; secondary at 78% 5.8:1 and 8.0:1; inactive tabs at 66% 4.6:1 and 6.0:1. Accent Green 4.0:1 on Smart Purple
+   (large type only, as in V3), 5.6:1 on the deeper purple. The brand tint (#CDB6D6) for labels 4.6:1 and 6.4:1. */
+
+:root{--deep:#590F77}
+
+/* ---------- the grounds, per route ---------- */
+.v3d-1 :is(.film,.challenge,.capital,.who,.backing,.suppliers,.footer),
+.v3d-2 :is(.film,.challenge,.capital,.backing,.suppliers,.footer){--g:var(--purple)}
+.v3d-3 :is(.film,.challenge,.capital,.who,.suppliers,.footer){--g:var(--deep)}
+.v3d-3 .backing{--g:var(--purple)}
+
+/* ---------- every band that turns dark: V3's light tokens turned for a purple ground ---------- */
+.v3d :is(.film,.challenge,.capital,.who,.backing,.suppliers,.footer)[data-theme="dark"]{
+  --ink:var(--white);--text:rgba(255,255,255,.85);--muted:rgba(255,255,255,.78);--muted-2:rgba(255,255,255,.66);
+  --line:rgba(255,255,255,.24);--surface:var(--g);--tint-10:rgba(255,255,255,.12);
+  background:var(--g);color:var(--white)}
+.v3d .reveal.is-pinned>.film{background:var(--g)}
+
+/* titles, figures and the quote in white (V3 sets the light bands' titles in Smart Purple) */
+.v3d [data-theme="dark"]:is(.challenge,.capital,.who,.backing,.suppliers) :is(.h2,.h3,.aud__panel h3,.stat__num,.quote blockquote){color:var(--white)}
+.v3d [data-theme="dark"]:is(.suppliers) .tlink{color:var(--white)}
+
+/* 02 Challenge: the illustrations are drawn white on a faint panel, white at 6% over the band (pressure-anims.js), the
+   dark twin of V3's #F7F5F8 tile; the print grain is a multiply layer made for the light tile, so it goes */
+.v3d .challenge[data-theme="dark"] .pressure-anim{background:rgba(255,255,255,.06)}
+.v3d .challenge[data-theme="dark"] .pressure-anim__grain{display:none}
+
+/* 04 Timeline, the p35 vocabulary turned over: white bars and pins, the gap a white wash, its chip a white pill */
+.v3d .capital[data-theme="dark"] .tl-bar--held{background:var(--white)}
+.v3d .capital[data-theme="dark"] .tl-bar--gap{background:rgba(255,255,255,.16)}
+.v3d .capital[data-theme="dark"] .tl-bar--gap span{background:var(--white);color:var(--g)}
+.v3d .capital[data-theme="dark"] .tl-pin{border-color:var(--white);background:var(--g)}
+.v3d .capital[data-theme="dark"] :is(.tl-pin--in,.tl-pin--ours){background:var(--white)}
+
+/* 06 Teams: the selected team, its marker and bullets in white; the rest at 66% */
+.v3d .who[data-theme="dark"] .aud__tab[aria-selected="true"],
+.v3d .who[data-theme="dark"] .aud__item .aud__tab[aria-expanded="true"]{color:var(--white)}
+.v3d .who[data-theme="dark"] .aud__marker,
+.v3d .who[data-theme="dark"] .aud__panel li::before{background:var(--white)}
+@media (max-width:899.98px){
+  /* the phone and tablet accordion: closed teams at 85%, the open one white */
+  .v3d .who[data-theme="dark"] .aud__tab{color:var(--text)}
+}
+
+/* 07 Backing: white logo artwork (make_versions.py swaps the grey files), the award's point in white */
+.v3d .backing[data-theme="dark"] .award__mark{background:var(--white)}
+
+/* footer: the reversed logo, hovers in the tint */
+.v3d .footer[data-theme="dark"] .footer__logo.lg{color:var(--white)}   /* brand.css sets it purple at higher specificity */
+.v3d .footer[data-theme="dark"] :is(.footer__cols a,.footer__legal a,.footer__motion):hover{color:var(--tint)}
+
+/* ---------- the nav once it turns solid: Smart Purple glass, the reversed logo, white links ---------- */
+.v3d .nav.is-solid{background:rgba(112,47,138,.96);color:var(--white)}
+@supports (backdrop-filter:blur(1px)){.v3d .nav.is-solid{background:rgba(112,47,138,.86)}}
+.v3d .nav.is-solid::after{background:var(--line-dark)}
+.v3d .nav.is-solid .nav__logo{color:var(--white)}
+.v3d .nav.is-solid :focus-visible{outline-color:var(--white)}
+.v3d .nav__menu{background:var(--purple);color:var(--white);border-color:var(--line-dark)}
+.v3d .nav__menu a{color:rgba(255,255,255,.85)}
+.v3d .nav__menu a:hover{color:var(--white)}
+
+/* ---------- keylines between neighbouring bands on the same ground, on the grid's margins ---------- */
+.v3d-1 :is(.how,.capital,.why,.who,.backing,.suppliers,.cta,.footer),
+.v3d-2 :is(.how,.capital,.why,.suppliers,.cta,.footer){position:relative}
+.v3d-1 :is(.how,.capital,.why,.who,.backing,.suppliers,.cta,.footer)::after,
+.v3d-2 :is(.how,.capital,.why,.suppliers,.cta,.footer)::after{content:"";position:absolute;top:0;height:1px;z-index:1;pointer-events:none;
+  background:var(--line-dark);left:calc((100% - min(100% - var(--gutter) * 2, var(--max))) / 2);right:calc((100% - min(100% - var(--gutter) * 2, var(--max))) / 2)}
+
+/* the hero slides up off the film band (motion.js). On one purple there is no edge to see before the hero's film has
+   faded in (the reason V3 put the band on white), so routes 1 and 2 give the hero a keyline along its foot; route 3's
+   deeper band makes the edge by itself */
+.v3d-1 .reveal.is-pinned>.hero,.v3d-2 .reveal.is-pinned>.hero{border-bottom:1px solid var(--line-dark)} /* a border, not an inset shadow: the hero's film sits over its own background */

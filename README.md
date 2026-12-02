@@ -5,7 +5,8 @@ The homepage design as standalone sites for client review. Potting Shed, job 481
 - **V1** is at the address plus `v1/`: the approved design, exactly as first shown. The address itself shows V1 too, because that was the first link the client had (`v1/index.html` is the same page, using the root's files).
 - **V2** is at the address plus `v2/`: V1 with Invensa's amends of 25 Nov (Red Hat Display throughout, the film in the hero and the animated dots in the closing banner, the nav always visible, a scroll cue, the teams as plain tabs, a lighter cursor over the nav, and three copy changes).
 - **V3** is at the address plus `v3/`: the same page and copy as V2, led by Invensa's brand guidelines (Smart Purple grounds, Accent Green actions, the Precision Points field building in the hero, films in the guidelines' purple treatment). Added 1 Dec at Charlotte's request, to show beside V2.
-- One password opens all three.
+- **V3-1, V3-2 and V3-3** are at the address plus `v3-1/`, `v3-2/` and `v3-3/`: V3 in dark mode, three ways (added 1 Dec). V3-1 is Smart Purple throughout; V3-2 the same with the teams section kept light; V3-3 alternates Smart Purple with a deeper purple from the guidelines' own charts.
+- One password opens them all.
 
 - **Password:** Luke has it. It is deliberately not written in this repository, which may be public (to change it, see "Updating" below).
 - Hidden from search engines (noindex and robots.txt) and behind a password screen. The password screen keeps casual visitors out; it is not real security, so don't put anything confidential here.
@@ -27,7 +28,7 @@ If you published it under your own account: on github.com, open the repository's
 
 The design lives in the main project (`site/explore/` and `site/assets/`). This folder is built from it, so don't edit it by hand.
 
-1. Ask Claude to rebuild the proof, or run `python3 tools/proof/build_proof.py --only v2` from the project folder (`--only v1` for V1, `--only v3` for V3, nothing for all three).
+1. Ask Claude to rebuild the proof, or run `python3 tools/proof/build_proof.py --only v2` from the project folder (`--only v1` for V1, `--only v3` for V3, `--only v3-dark` for V3-1 to V3-3, nothing for all of them). After a change to V3's page, run `python3 tools/v3-dark/make_versions.py` first, so the three dark routes pick it up.
    - New password: `python3 tools/proof/build_proof.py --password newword`
    - Share image at the published address (do this once you know it): `python3 tools/proof/build_proof.py --url https://<account>.github.io/invensa-homepage-proof/`
 2. In GitHub Desktop, type a **Summary** (for example "Proof update, 25 Nov"), click **Commit to main**, then **Push origin**. The site updates within a couple of minutes.
@@ -45,6 +46,7 @@ The design lives in the main project (`site/explore/` and `site/assets/`). This 
 | `v1/index.html` | the same page, written by the build from `index.html` |
 | `v2/` | `site/v2/` (the same layout as the root) |
 | `v3/` | `site/v3/` (V2's files plus `v3.css`, which holds every V3 change) |
+| `v3-1/`, `v3-2/`, `v3-3/` | `site/v3-1/` to `site/v3-3/` (V3's files plus `site/v3-dark/v3-dark.css`; each page is written from V3's by `tools/v3-dark/make_versions.py`) |
 | `assets/css/main.css` | `site/explore/main-v2.css` |
 | `assets/css/motion.css` | `site/explore/motion-v2.css` |
 | `assets/css/brand.css` | `site/explore/brand-v2.css` |

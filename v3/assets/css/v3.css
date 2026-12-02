@@ -3,7 +3,7 @@
    order, grid and components as V2 (site/v2/); only the brand expression changes, so every V3 change is in this one
    file, loaded last. The reasoning, page by page against the guidelines, is in docs/v3-direction.md.
    - Smart Purple itself is the dark ground (p19, p20), about half the page at 1440; aubergine retires
-   - Accent Green on calls to action and the hero's full stop only (p21)
+   - Accent Green for the action and the point (p21): buttons, every title's full stop, the How step numbers
    - Precision Points in their full expression, white on purple, built the way p32 storyboards it (precision-points.js)
    - the contact banner's film in the guidelines' photo treatment: greyscale under a Smart Purple multiply layer (p28);
      the film band under the hero stays full colour on white (the review, below)
@@ -13,7 +13,7 @@
    type only large and only on purple (4.0:1, never on white, 2.1:1); white at 62% on purple 4.3:1 (large type only). */
 
 :root{
-  --green:#4ECA5F;              /* Accent Green (p19): buttons and the hero's full stop, nothing else */
+  --green:#4ECA5F;              /* Accent Green (p19, p21): buttons, title full stops, step numbers, scroller arrows */
   --green-hover:#6FD67E;        /* lighter on hover, so the ink text gains contrast (9.6:1) */
   --line-dark:rgba(255,255,255,.24);  /* keylines on Smart Purple (16% vanished on the brighter ground) */
   --on-dark:rgba(255,255,255,.85);    /* secondary text on Smart Purple, 6.7:1 */
@@ -100,10 +100,14 @@
 .how{background:var(--purple);color:var(--white)}
 /* the title is the page's big-type moment (Nubank's statement bands): our two lines quieter, the visitor's brightest */
 .how .h2{font-size:clamp(42px,6vw,1440px * .06);line-height:1.02;letter-spacing:-.028em;color:rgba(255,255,255,.62)}
-/* "You pull it." in Accent Green: p21's own example, a key word in a headline ("The moment is now."). Large type only:
-   4.0:1 on Smart Purple passes for large text. The diagrams below stay white: p32 rules green out of Precision Points */
-.how .h2 .hl{color:var(--green)}
-.step__num{display:block;margin-bottom:12px;font-family:var(--sans-display);font-weight:700;font-size:var(--fs-label);line-height:1;letter-spacing:.06em;color:var(--tint);font-variant-numeric:tabular-nums}
+/* "You pull it." back in white (Luke, 1 Dec: "the copy was better white"); its full stop is green like every title's.
+   The section's green is the step numbers instead. The diagrams stay white: p32 rules green out of Precision Points */
+.how .h2 .hl{color:var(--white)}
+/* the step numbers carry the section's green (Luke, 1 Dec: "the green would be either in the dots or numbers"). p21: green
+   for "a small amount of detail". 19px Bold so they count as large text: green on Smart Purple is 4.0:1, which passes
+   AA for large text only (at the old 14px they would fail). The dots can't be green: p32 keeps Precision Points to
+   Smart Purple and white */
+.step__num{display:block;margin-bottom:14px;font-family:var(--sans-display);font-weight:700;font-size:19px;line-height:1;letter-spacing:.04em;color:var(--green);font-variant-numeric:tabular-nums}
 .how .step__title{color:var(--white)}
 .how .step p{color:var(--on-dark)}
 .how .step+.step::before{background:var(--line-dark)}
@@ -119,7 +123,7 @@
 }
 /* phones: the tablet row's align-items:center carried into the phone column and centred each step's title under a
    left-aligned paragraph (found in V3's QA, 1 Dec; V1 and V2 have it too). Everything in the column starts on the left */
-@media (max-width:599.98px){.step{align-items:stretch}}
+@media (max-width:599.98px){.step,.step+.step{align-items:stretch}} /* both selectors: main.css centres .step+.step too, which left steps 02 and 03 centred */
 /* the diagrams in white on purple (p32: Precision Points are Smart Purple or Minimal White). V3 review: drawn on the
    hero's grid (precision-points.js step()): the hero's pitch and point size at each width, at the field's open-side
    brightness, a strip of the field five points tall (the script sets the height) rather than a 2:1 picture */

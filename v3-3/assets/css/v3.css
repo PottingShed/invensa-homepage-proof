@@ -1,0 +1,176 @@
+/* V3 of the homepage (1 Dec 2026): the guidelines-led challenger direction.
+   Charlotte asked for "a V3 that leans more heavily on the brand guidelines", to show the CEO beside V2. Same copy,
+   order, grid and components as V2 (site/v2/); only the brand expression changes, so every V3 change is in this one
+   file, loaded last. The reasoning, page by page against the guidelines, is in docs/v3-direction.md.
+   - Smart Purple itself is the dark ground (p19, p20), about half the page at 1440; aubergine retires
+   - Accent Green for the action and the point (p21): buttons, every title's full stop, the How step numbers
+   - Precision Points in their full expression, white on purple, built the way p32 storyboards it (precision-points.js)
+   - the contact banner's film in the guidelines' photo treatment: greyscale under a Smart Purple multiply layer (p28);
+     the film band under the hero stays full colour on white (the review, below)
+   - data graphics in the p35 vocabulary: rounded bars, filled chips, purple tints
+   - Red Hat Display Bold for small labels only (p23, p24); every title stays Regular
+   Contrast, measured: white on Smart Purple 8.5:1; ink on Accent Green 8.2:1 (never white on green, 2.1:1); green
+   type only large and only on purple (4.0:1, never on white, 2.1:1); white at 62% on purple 4.3:1 (large type only). */
+
+:root{
+  --green:#4ECA5F;              /* Accent Green (p19, p21): buttons, title full stops, step numbers, scroller arrows */
+  --green-hover:#6FD67E;        /* lighter on hover, so the ink text gains contrast (9.6:1) */
+  --line-dark:rgba(255,255,255,.24);  /* keylines on Smart Purple (16% vanished on the brighter ground) */
+  --on-dark:rgba(255,255,255,.85);    /* secondary text on Smart Purple, 6.7:1 */
+  --surface:#F1EAF3;            /* the light band is Smart Purple's 10% tint (p19: "tints of the Smart Purple can be used") */
+  --muted-2:#6E6774;            /* inactive tabs: 4.6:1 on the tint (V2's #756E7B is 4.2:1 on it) */
+}
+/* keylines on the tinted bands take the purple family, so they still read on the tint */
+.section--tint{--line:#DCCCE2}
+
+/* ---------- Buttons: Accent Green with ink type ---------- */
+.btn--green,.nav__cta,.nav.is-solid .nav__cta{background:var(--green);color:var(--ink)}
+.btn--green:hover,.nav__cta:hover,.nav.is-solid .nav__cta:hover{background:var(--green-hover)}
+.mmenu{background:var(--purple)}
+
+/* ---------- 01 Hero: Smart Purple, left-aligned, the Precision Points build ---------- */
+.hero{background:var(--purple)}
+.hero__field{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+/* left-aligned, the guidelines' default (p24) and the punchier read; the field fills the open side */
+.hero__inner{justify-content:flex-start}
+.hero__copy{text-align:left;align-items:flex-start}
+.hero__cue{left:0;margin-left:-22px}                 /* its line on the copy's left edge, as V2 on phones */
+/* Every title's full stop is Accent Green (Luke, 1 Dec: "keep the green as all the full stops"): the point the hero's
+   field grows from becomes the page's signature, wherever a title lands. Green means two things on this page, the point
+   and the action (buttons, the scroller's arrows), and nothing else. Titles only: body copy, captions and the quote keep
+   their own colour. On white a green stop is 2.1:1, which is fine for punctuation: the sentence reads without it */
+.pt{color:var(--green)}
+.hero__sub{max-width:30ch}
+
+/* Film B as the hero's background layer: hidden until main.js adds .is-on (3s into the intro, once the film can play),
+   then it fades in. Greyscale on a multiply (p28's method): the brightest frames are the Smart Purple ground
+   itself. At 55% the darker shots (the racking) took the hero to purple-black, so the greyscale is lifted first and the
+   layer is 40%: the darkest frame now takes the purple down by under a third, and the hero always reads as Smart Purple
+   with the port moving in it. White type only gains contrast */
+/* Luke, 1 Dec: "10% less visible and fade in slower after 3 seconds so it doesn't interfere with the original dots
+   entrance": 40% (was 45%), arriving 3s into the intro, after the grid has built, over 3.6s on the in-out curve, so it
+   creeps in rather than landing (the expo-out front-loaded most of the change into the first half second) */
+.hero__film{z-index:-1;mix-blend-mode:multiply;opacity:0;transition:opacity 3.6s var(--ease-io)}
+.hero__film.is-on{opacity:.4}
+.hero__film::after{display:none}
+.hero__media{inset:0}
+.hero__media video{filter:grayscale(1) brightness(1.3) contrast(1.04)}
+
+/* ---------- 01b Film band: white, the film in full colour, as V1 and V2 ----------
+   V3 review (1 Dec): the band was Smart Purple with the film in the p28 treatment. Two problems, both measured: the
+   purple hero lifting off a purple band showed no seam, so V1 and V2's best transition (the hero sliding away to reveal
+   the film) disappeared; and the treatment turned the darker shots murky. Back on white, the reveal returns, and p28
+   itself says "if in doubt, keep the photo in its original colours". The contact banner keeps the treatment, where it
+   works behind white type. Only the placeholder behind the film (seen while it loads) changes, to Smart Purple. */
+.film__frame{background:var(--purple)}
+/* Film band to Challenge, now both white: half the gap (Luke, 1 Dec: "now they are on the same colour this white space can
+   be halved"). Half a section under the film, 75px at 1440, and the same at every window height: while the reveal is
+   pinned the band still fills the screen, but the extra height now goes above the film, not below it (centred, the gap
+   grew to 191px at 1728x1117 and 233px at 1440x1200). motion.js adds the half back when it decides whether to pin */
+.film{padding-bottom:calc(var(--section) / 2)}
+.reveal.is-pinned>.film{justify-content:flex-end}
+
+/* ---------- Titles on white and the tint: Smart Purple ----------
+   V3 review: the colour lived only in the grounds, so below the fold V3 read as V2 with purple bands between. The
+   guidelines' own application examples set titles in Smart Purple on white (p24's type styling, the p41 brochure).
+   8.5:1 on white, 7.2:1 on the tint. Lead lines, body copy and the quote stay ink and Text Grey, so the hierarchy holds */
+.challenge .h2,.capital .h2,.who .h2,.backing .h2,.suppliers .h3{color:var(--purple)}
+
+/* ---------- The trust strip along the hero's foot ----------
+   V3 review: the challenger research's strongest lesson (Starling, Kriya) is to show the backing early and plainly; V2's
+   strip was a 14px line and logos 19px tall. Now the line is the small size at 85% and the logos about 37% larger, still
+   optically matched (Santander's flame sits higher, so its box stays a touch smaller than Pemberton's caps, 19:17). No
+   figures, so nothing repeats from the Backing section */
+.hero__backers{padding-block:26px 30px}
+.hero__backers p{font-size:var(--fs-small);color:var(--on-dark)}
+.backers{gap:clamp(28px,3.4vw,48px)}
+.backers li{padding-left:clamp(28px,3.4vw,48px)}
+.backers li:first-child img{height:26px}
+.backers li:last-child img{height:23.3px}
+/* phones: the logos and their spacing follow the screen width, so the row always fits (the responsive QA found the
+   fixed sizes ran 3 to 25px past the edge from 375px down) */
+@media (max-width:699.98px){
+  .backers{gap:clamp(14px,5vw,28px)}
+  .backers li{padding-left:clamp(14px,5vw,28px)}
+  .backers li:first-child img{height:min(22px,5.2vw)}
+  .backers li:last-child img{height:min(19.7px,4.66vw)}
+}
+
+/* ---------- 03 How it works: the statement band ---------- */
+.how{background:var(--purple);color:var(--white)}
+/* the title is the page's big-type moment (Nubank's statement bands): our two lines quieter, the visitor's brightest */
+.how .h2{font-size:clamp(42px,6vw,1440px * .06);line-height:1.02;letter-spacing:-.028em;color:rgba(255,255,255,.62)}
+/* "You pull it." back in white (Luke, 1 Dec: "the copy was better white"); its full stop is green like every title's.
+   The section's green is the step numbers instead. The diagrams stay white: p32 rules green out of Precision Points */
+.how .h2 .hl{color:var(--white)}
+/* the step numbers carry the section's green (Luke, 1 Dec: "the green would be either in the dots or numbers"). p21: green
+   for "a small amount of detail". 19px Bold so they count as large text: green on Smart Purple is 4.0:1, which passes
+   AA for large text only (at the old 14px they would fail). The dots can't be green: p32 keeps Precision Points to
+   Smart Purple and white */
+.step__num{display:block;margin-bottom:14px;font-family:var(--sans-display);font-weight:700;font-size:19px;line-height:1;letter-spacing:.04em;color:var(--green);font-variant-numeric:tabular-nums}
+.how .step__title{color:var(--white)}
+.how .step p{color:var(--on-dark)}
+.how .step+.step::before{background:var(--line-dark)}
+.how .how__note{border-top-color:var(--line-dark);color:var(--white)}
+@media (max-width:899.98px){.how .step,.how .step+.step{border-top-color:var(--line-dark)}}
+/* tablet rows (diagram left, words right): the number, title and line stack in the right column, centred as a group
+   on the diagram */
+@media (max-width:899.98px) and (min-width:600px){
+  .how .step__fig{grid-row:1 / span 3}
+  .step__num{grid-column:2;grid-row:1;align-self:end}
+  .how .step__title{grid-column:2;grid-row:2;align-self:auto}
+  .how .step p{grid-column:2;grid-row:3;align-self:start}
+}
+/* phones: the tablet row's align-items:center carried into the phone column and centred each step's title under a
+   left-aligned paragraph (found in V3's QA, 1 Dec; V1 and V2 have it too). Everything in the column starts on the left */
+@media (max-width:599.98px){.step,.step+.step{align-items:stretch}} /* both selectors: main.css centres .step+.step too, which left steps 02 and 03 centred */
+/* the diagrams in white on purple (p32: Precision Points are Smart Purple or Minimal White). V3 review: drawn on the
+   hero's grid (precision-points.js step()): the hero's pitch and point size at each width, at the field's open-side
+   brightness, a strip of the field five points tall (the script sets the height) rather than a 2:1 picture */
+.how .step__fig{aspect-ratio:auto;height:150px}
+.how .pp-dot{fill:rgba(255,255,255,.3)}
+.how .pp-fill,.how .pp-head{fill:var(--white)}
+.how .pp-ring,.how .pp-frame{stroke:var(--white)}
+
+/* ---------- 04 Timeline: the p35 vocabulary ---------- */
+.capital .timeline__track::before{opacity:.9}
+.tl-bar--held{height:12px;margin-top:-6px;border-radius:6px;background:var(--purple)}
+.tl-bar--gap{height:40px;margin-top:-20px;border:0;border-radius:var(--radius);background:#E2D5E8}
+.tl-bar--gap span{padding:5px 11px 6px;border-radius:999px;background:var(--purple);color:var(--white);font-family:var(--sans-display);font-weight:700;letter-spacing:.01em;line-height:1}
+.tl-pin{width:14px;height:14px;margin:-7px 0 0 -7px;border:2px solid var(--purple);background:var(--white)}
+.tl-pin--in,.tl-pin--ours{background:var(--purple)}
+
+/* ---------- 05 Why: on Smart Purple ---------- */
+.why{background:var(--purple)}
+/* the scroller's arrows are actions, so they take the action colour: Accent Green with an ink arrow (8.2:1); the spent
+   arrow goes back to a quiet white tile */
+.o6__btn{background:var(--green);color:var(--ink)}
+.o6__btn:hover{background:var(--green-hover)}
+.o6__btn:disabled,.o6__btn:disabled:hover{background:rgba(255,255,255,.14);color:var(--white)}
+.card__for{font-family:var(--sans-display);font-weight:700;letter-spacing:.01em}
+/* the p30 icon style: a stronger line, round ends, a blend from clear to solid (gradient in index.html) */
+.card__icon{stroke:url(#v3-icon-blend);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- 07 Backing: the number moment ---------- */
+.stat__num{font-size:clamp(52px,6.6vw,1440px * .066);line-height:1;letter-spacing:-.03em}
+.stat__label{margin-top:18px}
+
+/* ---------- 09 Contact banner: the Precision Points field on flat Smart Purple (V2's arrangement) ---------- */
+.cta{background:var(--purple)}
+.cta::before{display:none}                 /* V2's radial lift was for the aubergine; Smart Purple stays flat */
+
+/* ---------- Cursor on the purple grounds: an Accent Green point ----------
+   Over Smart Purple the resting point is Accent Green, a found detail rather than an announced one, and the kind of
+   small focusing touch p19 allows the green ("help focus attention"). Over white it stays Smart Purple (green on white
+   would barely show, 2.1:1); over links it still opens into the inverting disc; over the nav, the fine white ring */
+@media (hover:hover) and (pointer:fine){.cursor.is-dark .cursor__dot{background:var(--green)}}
+
+
+/* ---------- Pause motion (V3 review; WCAG 2.2.2) ----------
+   The footer's one control that stops everything moving on its own: main.js sets html.motion-paused and remembers it.
+   It sits with the legal links, in their style; under reduced motion nothing moves, so it isn't shown */
+.footer__motion{display:inline-block;padding-block:4px;font-size:var(--fs-fine);color:var(--muted);transition:color .4s var(--ease)}
+.footer__motion:hover{color:var(--purple)}
+.motion-paused .hero__cue-dot{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.footer__legal li:has(.footer__motion){display:none}}
+@media (pointer:coarse){.footer__motion{position:relative}.footer__motion::after{content:"";position:absolute;left:-6px;right:-6px;top:50%;height:44px;margin-top:-22px}}
