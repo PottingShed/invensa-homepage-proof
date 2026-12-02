@@ -34,8 +34,20 @@
       if (lenis) lenis.scrollTo(y); else window.scrollTo({ top: y, behavior: RM ? 'auto' : 'smooth' });
       return;
     }
-    if (lenis) lenis.scrollTo(el, { offset: -(navH() + 32) });
+    // V3 check (2 Dec): a band on its own ground (How it works on Smart Purple after a white or deeper band) lands with
+    // its edge right under the nav. 32px clear left a strip of the band before it showing under the nav
+    var prev = el.previousElementSibling;
+    if (prev && prev.matches('[data-reveal-stack]')) prev = prev.lastElementChild;
+    var gap = prev && ground(el) !== ground(prev) ? 0 : 32;
+    if (lenis) lenis.scrollTo(el, { offset: -(navH() + gap) });
     else el.scrollIntoView({ behavior: RM ? 'auto' : 'smooth' });
+  }
+  function ground(e) {                             // the colour a section sits on: its own background, or the first one behind it
+    for (; e && e.nodeType === 1; e = e.parentElement) {
+      var c = getComputedStyle(e).backgroundColor;
+      if (c && c !== 'transparent' && !/,\s*0\)$/.test(c)) return c;
+    }
+    return 'rgb(255, 255, 255)';
   }
   $$('a[href^="#"]').forEach(function (a) {
     a.addEventListener('click', function (e) {
@@ -342,7 +354,8 @@
       var inNav = !!(t.closest && t.closest('.nav__bar')) && !nav.classList.contains('is-open');
       cur.classList.toggle('is-nav', inNav && !!link);
       cur.classList.toggle('is-link', !!link && !inNav);
-      var dark = t.closest && (t.closest('[data-theme="dark"], .mmenu') || (nav.contains(t) && !nav.classList.contains('is-solid')));
+      // V3 check (2 Dec): on V3-1 to V3-3 the solid nav is Smart Purple too, so it counts as dark (the purple ring vanished on it)
+      var dark = t.closest && (t.closest('[data-theme="dark"], .mmenu') || (nav.contains(t) && (!nav.classList.contains('is-solid') || doc.classList.contains('v3d'))));
       cur.classList.toggle('is-dark', !!dark);
       cur.classList.remove('is-hidden');
     }, { passive: true });

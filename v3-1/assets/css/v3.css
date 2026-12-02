@@ -163,7 +163,7 @@
    Over Smart Purple the resting point is Accent Green, a found detail rather than an announced one, and the kind of
    small focusing touch p19 allows the green ("help focus attention"). Over white it stays Smart Purple (green on white
    would barely show, 2.1:1); over links it still opens into the inverting disc; over the nav, the fine white ring */
-@media (hover:hover) and (pointer:fine){.cursor.is-dark .cursor__dot{background:var(--green)}}
+@media (hover:hover) and (pointer:fine){.cursor.is-dark:not(.is-nav) .cursor__dot{background:var(--green)}} /* not over the nav: there it stays V2's hollow ring (V3 check, 2 Dec: the green filled it in) */
 
 
 /* ---------- Pause motion (V3 review; WCAG 2.2.2) ----------
