@@ -415,23 +415,27 @@
       if (dk !== navDk) { navDk = dk; docEl.classList.toggle('is-voices-dark', dk); }
     }
     // both quotes start at one height (design review: centring each made the first line jump about 100px between the
-    // backers): the first line's capitals on the slot's top edge, or as near it as the longer quote allows
+    // backers): the first line's capitals on the mark's top edge, the dashes above them, level with his crown. Where
+    // the longer quote would run into the foot of the screen (short screens) the column lifts, as far as the nav allows
     var CAP = .25;   // Red Hat Display at 1.16 leading: the line box's top to the capitals' top, in ems (measured)
     function place() {
       stage.style.removeProperty('margin-top');
       if (!take || window.matchMedia('(max-width: 899.98px)').matches) return;
-      var pr = pin.getBoundingClientRect(), mr = mark.getBoundingClientRect(), qr = quotes.getBoundingClientRect(), dr = wrapD.getBoundingClientRect();
+      var pr = pin.getBoundingClientRect(), mr = mark.getBoundingClientRect(), qr = quotes.getBoundingClientRect(), sr = stage.getBoundingClientRect();
       var navH = navEl ? navEl.offsetHeight : 76, fs = parseFloat(getComputedStyle(figs[0].querySelector('.voice__quote')).fontSize);
-      var want = mr.top - pr.top - fs * CAP, lo = navH + Math.max(24, pr.height * .05), hi = dr.top - pr.top - 40 - qr.height;
+      var want = mr.top - pr.top - fs * CAP - (qr.top - sr.top);             // the column's top: the dashes come first (v4.css)
+      var lo = navH + Math.max(24, pr.height * .05), hi = pr.height - Math.max(28, pr.height * .045) - sr.height;
       stage.style.marginTop = (Math.max(lo, Math.min(want, hi)) - navH).toFixed(1) + 'px';
     }
-    // the takeover only where the band fits a screen: the words clear the nav and the dashes, and, stacked, the head
+    // the takeover only where the band fits a screen: the words clear the nav and, side by side, the foot of the
+    // screen and his head; stacked, they clear his head
+    var figEl = root.querySelector('.voices__fig');
     function fits() {
-      var pr = pin.getBoundingClientRect(), sr = stage.getBoundingClientRect(), dr = wrapD.getBoundingClientRect(), mr = mark.getBoundingClientRect();
+      var pr = pin.getBoundingClientRect(), sr = stage.getBoundingClientRect(), mr = mark.getBoundingClientRect(), fr = figEl.getBoundingClientRect();
       var nav = document.querySelector('.nav'), top = (nav ? nav.offsetHeight : 76) + 8;
       var stacked = window.matchMedia('(max-width: 899.98px)').matches;     // the words above the mark (v4.css)
-      if (sr.top - pr.top < top || (!stacked && sr.bottom > dr.top - 16)) return false;   // stacked, the dashes sit under the words
-      if (!stacked) return sr.right + 24 < mr.left + mr.width * .68;          // side by side: the words clear his head's left edge
+      if (sr.top - pr.top < top) return false;
+      if (!stacked) return sr.bottom < pr.bottom - 24 && sr.right + 24 < fr.right - fr.width * .64;   // side by side: the words clear the screen's foot and his head's left edge (.34 of --M in from his frame's right)
       return sr.bottom + 20 < mr.bottom - mr.width * .70;                     // stacked: his head is .7 of the mark's width above its floor
     }
     function layout() {

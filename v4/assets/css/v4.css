@@ -225,7 +225,7 @@ html[data-live="green"] .how{--live:#4ECA5F}   /* review option (?live=green): t
    supplied, at the same optical weight (matched by the height of the artwork's ink, not by box: the Euromoney mark
    fills its file, the Industrial Excellence SVG has a margin inside its viewBox). */
 .prizes{margin-top:clamp(80px,8.4vw,120px)}
-.prizes__label{margin:0 0 18px;font-family:var(--sans);font-size:var(--fs-label);line-height:1.4;font-weight:400;color:var(--muted);letter-spacing:.01em}
+.prizes__label{margin:0 0 clamp(20px,2vw,28px);font-family:var(--serif);font-weight:var(--serif-wght);font-size:var(--fs-h4);line-height:1.15;letter-spacing:-.012em;color:var(--ink)}   /* Luke, 15 Dec: "put awards title in the same type style as this" (the Sectors tabs, "Procurement"): the page's h4, as the tabs and the award names; it was the small grey label */
 .prize{margin:0;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--col-gap);align-items:center;
   border-top:1px solid var(--line);padding-block:clamp(26px,2.6vw,36px)}
 .prize:last-child{border-bottom:1px solid var(--line)}
@@ -283,9 +283,9 @@ html[data-live="green"] .how{--live:#4ECA5F}   /* review option (?live=green): t
    (.is-take) v4.js sets --v-bg and --v-tint, white to the dark ground while the band pins, so it arrives white under
    the white Backing band and the page dims around it: no edge ever shows. The words are white throughout; they only
    appear once the ground is dark.
-   Person placement: the cutouts are 1600 square, head top at 17%, neck at 59%. Shown at 160% of the slot's width,
-   standing 1% below its floor; --mx puts Jose's head at 68% across the slot, Symon's at 72%. The neck line is at 67% of .voices__fig. */
-.voices{--M:min(68vw,112vh,1080px);--tint-dk:#471D58;background:var(--aubergine);color:var(--white);overflow-x:clip}
+   Person placement: the cutouts are 1600 x 2400 (the square ones' head and shoulders, the body carried on below), head top at 17% of the width down, neck at 59%. Shown at 160% of the slot's width,
+   hung so the old square would stand 1% below the slot's floor; --mx puts Jose's head at 68% across the slot, Symon's at 72%. The neck line is at 67% of .voices__fig. */
+.voices{--M:min(68vw,123vh - 114px,1080px);--tint-dk:#471D58;background:var(--aubergine);color:var(--white);overflow-x:clip}
 .voices__grid{position:relative;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--col-gap);align-items:center}
 .voices__mark{grid-column:5 / -1;grid-row:1;justify-self:start;position:relative;width:81.7%;aspect-ratio:454 / 284}   /* 1 / 1.2241: his shoulder ends on the column's edge */
 .voices__bar{position:absolute;top:0;bottom:0;width:52.86%;clip-path:polygon(49.58% 0,100% 0,69.58% 100%,0 100%)}
@@ -293,12 +293,12 @@ html[data-live="green"] .how{--live:#4ECA5F}   /* review option (?live=green): t
 .voices__bar--slot{right:0;background:var(--purple)}
 .voices__fig{position:absolute;right:0;bottom:0;width:52.86%;height:160%;
   clip-path:polygon(0 100%,26.18% 67%,-60% 67%,-60% 0,200% 0,200% 100%)}   /* the slot's left edge below the neck line; open above it and to the right */
-.voices__man{position:absolute;bottom:-1%;left:var(--mx,-8.6%);width:160%;max-width:none;height:auto;will-change:transform,opacity}
-.voices__man[data-man="1"]{--mx:-19.67%;width:166.4%;bottom:-5.64%;display:none}   /* design review, 15 Dec: 4% larger than Jose's
+.voices__man{position:absolute;top:16.5%;left:var(--mx,-11.8%);width:160%;max-width:none;height:auto;will-change:transform,opacity}   /* from the top: the cutouts are 2:3 now (Luke's longer portraits, 15 Dec), the head and shoulders where the square ones had them, the body carrying on below */
+.voices__man[data-man="1"]{--mx:-21.4%;width:166.4%;top:17.77%;display:none}   /* design review, 15 Dec: 4% larger than Jose's
    cutout, so the slot's edge cuts his shoulder cleanly (at Jose's size it ran 0 to 20px inside the edge, a tangent); his
    right shoulder still ends on the content edge (Luke: "shift the portraits a tiny bit to the right") and his crown sits
    at Jose's height, the extra length cut off at the slot's floor. Measured at 1440: crowns 247 and 247, shoulders to 1360 */
-.voices__stage{grid-column:1 / span 7;grid-row:1;position:relative;z-index:1}
+.voices__stage{grid-column:1 / span 7;grid-row:1;position:relative;z-index:1;display:flex;flex-direction:column}
 .voice{margin:0}
 .voice+.voice{margin-top:clamp(48px,5vw,72px)}
 .voice__quote{margin:0;font-family:var(--serif);font-weight:var(--serif-wght);font-size:clamp(22px,calc(14.4px + 1.6vw),38px);line-height:1.16;   /* one size that only ever grows with the screen (design review: 1024 had the smallest) */
@@ -311,7 +311,10 @@ html[data-live="green"] .how{--live:#4ECA5F}   /* review option (?live=green): t
 .voice__firm{font-size:var(--fs-body);line-height:1.45;letter-spacing:.005em;color:var(--on-dark)}
 /* the two dashes (Luke: "just 2 dashes bottom left"). Each fills as you scroll through its quote in the takeover; as
    buttons they take you to either quote. 42 x 44 targets, the line 32px of it */
-.voices__dashes{display:flex;margin-top:clamp(36px,4vw,56px);margin-left:-1px}
+/* the dashes lead the column (Luke, 15 Dec, the centred mark): two rules above the first line, filling as each backer
+   speaks, about one line of the quote above its capitals. Under the words they had no fixed home (the two quotes are
+   different lengths), and on the mark's foot they ran into the bar's corner */
+.voices__dashes{display:flex;order:-1;margin:0 0 10px -1px}
 .voices__dashes[hidden]{display:none}
 .voices__dash{position:relative;width:42px;height:44px;padding:0;border:0;background:none;color:var(--white);cursor:pointer;-webkit-tap-highlight-color:transparent}
 .voices__dash::before,.voices__dash::after{content:"";position:absolute;left:0;right:10px;top:50%;height:2px;margin-top:-1px;background:currentColor}
@@ -322,7 +325,7 @@ html[data-live="green"] .how{--live:#4ECA5F}   /* review option (?live=green): t
 .is-static .voices__dash::after{transition:transform .7s var(--ease)}
 /* the turns (the script adds .is-turns; .is-lit once the ground is dark, or once the plain band is seen) */
 .is-turns .voices__quotes{display:grid}
-.is-turns .voice{grid-area:1 / 1;align-self:end;margin:0;visibility:hidden;transition:visibility 0s .6s}
+.is-turns .voice{grid-area:1 / 1;align-self:start;margin:0;visibility:hidden;transition:visibility 0s .6s}
 .is-turns .voice>*{opacity:0;transform:translateY(16px);transition:opacity .5s var(--ease-io),transform .6s var(--ease-io)}
 .is-turns.is-lit .voice.is-active{visibility:visible;transition:visibility 0s}
 .is-turns.is-lit .voice.is-active>*{opacity:1;transform:none;transition:opacity 1.1s var(--ease) .5s,transform 1.5s var(--ease) .5s}
@@ -332,7 +335,7 @@ html[data-live="green"] .how{--live:#4ECA5F}   /* review option (?live=green): t
    smaller amount of parallax movement"): each backer fades in, settling the last 3% of his height; the other fades
    out as he arrives. In the takeover v4.js adds a slow drift through the scroll (the `translate` property, 30px at
    most and only ever downwards, so the cut at the foot of the cutout never rises above the slot's floor) */
-.is-turns .voices__man{opacity:0;transform:translateY(3%);transition:opacity .45s cubic-bezier(.4,0,1,1),transform .6s cubic-bezier(.4,0,1,1)}   /* out first, quickly: the two never show at once */
+.is-turns .voices__man{opacity:0;transform:translateY(2%);transition:opacity .45s cubic-bezier(.4,0,1,1),transform .6s cubic-bezier(.4,0,1,1)}   /* out first, quickly: the two never show at once */
 .is-turns.is-lit .voices__man.is-on{opacity:1;transform:none;transition:opacity 1.3s var(--ease) .5s,transform 2s var(--ease) .5s}
 /* the plain band: a section's padding; the dark ground */
 .voices.is-static,.voices:not(.is-take){padding-block:var(--section)}
@@ -342,16 +345,43 @@ html[data-live="green"] .how{--live:#4ECA5F}   /* review option (?live=green): t
    screen is white above the mark, so the Backing band's own foot comes down to the room the awards ledger needs */
 .backing:has(+ .voices.is-take){padding-bottom:clamp(24px,3vw,40px)}
 /* seventh pass (Luke: "either the person needs to be way bigger so the right hand side of the layout holds itself
-   well ... nice idea poorly executed"): the mark at 68% of the screen's width, never more than 1.12 screen heights (his
-   head is .7 of the mark's width above the floor, so it lands in the top quarter at any window shape) or 1080px. The
-   words take six columns and come down a size, so his head always clears them */
-@supports (height:100svh){.voices{--M:min(68vw,112svh,1080px)}}
+   well ... nice idea poorly executed"): the mark at 68% of the screen's width, never more than 1080px, and never so
+   tall that he crowds the screen (the height cap, with the centred pair below). The words take six columns and
+   come down a size, so his head always clears them */
+@supports (height:100svh){.voices{--M:min(68vw,123svh - 114px,1080px)}}
 .is-take .voices__pin{position:sticky;top:0;height:100vh;height:100svh;overflow:clip}
 .is-take .voices__grid{height:100%;padding-top:var(--nav-h)}
-.is-take .voices__mark{position:absolute;bottom:0;right:calc(var(--M) * .2241);width:var(--M);margin:0}   /* both shoulders end exactly on the content's right edge, the nav's button above them (Luke, 15 Dec) */
-.is-take .voices__stage{grid-column:1 / span 6;position:static;z-index:1;align-self:start}   /* v4.js (place) sets its top */   /* a grid item keeps its z-index without being positioned, so the dashes place on the grid */
-.is-take .voice{align-self:start}   /* both quotes start at one height */
-.is-take .voices__dashes{position:absolute;left:0;bottom:clamp(16px,4vh,40px);margin:0}
+.is-take .voices__mark{position:absolute;bottom:0;right:calc(var(--M) * .2241);width:var(--M);margin:0}   /* both shoulders end exactly on the content's right edge, the nav's button above them (Luke, 15 Dec). On the screen's floor when stacked; side by side the pair is centred (below) */
+.is-take .voices__stage{grid-column:1 / span 6;position:static;z-index:1;align-self:start}   /* v4.js (place) sets its top */
+/* Luke, 15 Dec: "the big quote mark shape and the profile image need to move up to be centered vertically on the page
+   with the bottoms of each aligning ... like its text left and image right", then, seeing it: "right layout but looks
+   weird with the cut off ... keep the layout like this but increase the quote mark size so it touches the bottom of
+   the screen and replace the people images so they are the same scale but now align to the bottom too".
+   Side by side, the layout is set as if the backer and a mark of width --M sat in the middle of the screen under the
+   nav's keyline (his crown to that mark's foot is .667 of --M, measured; --foot is the room left under it). The
+   backer keeps that place and that scale, and his longer cutout carries on down to the screen's floor. The mark is
+   drawn larger, from the same top edge down to the floor (its width --M + 1.5985 x --foot), scaled about its
+   slot's top left corner, so the slot's sloping edge still cuts him on the same line. The words hang from the mark's
+   top edge (v4.js, place), the dashes level with his crown. --M's height cap (123svh - 114px) keeps his crown 9% of
+   the screen clear of the nav on short screens; --foot never exceeds what the cutout can cover (.42 of --M).
+   Stacked screens: the mark on the screen's floor, under the words, as before. */
+@media (min-width:900px){
+  .is-take .voices__grid{--foot:min((100vh - var(--nav-h) - var(--M) * .667) / 2, var(--M) * .42)}
+  @supports (height:100svh){.is-take .voices__grid{--foot:min((100svh - var(--nav-h) - var(--M) * .667) / 2, var(--M) * .42)}}
+  .is-take .voices__mark{width:calc(var(--M) + var(--foot) * 1.5985);right:calc(var(--M) * .2241 - var(--foot) * .426)}
+  /* his frame keeps the smaller mark's slot (same width, same place), now running down to the floor */
+  .is-take .voices__fig{right:calc(var(--foot) * .426);width:calc(var(--M) * .5286);height:calc(var(--M) * 1.001 + var(--foot));
+    clip-path:polygon(calc(var(--foot) * -.419) 100%,calc(var(--M) * .1384) calc(var(--M) * .6707),-60% calc(var(--M) * .6707),-60% 0,200% 0,200% 100%)}
+  .is-take .voices__man{top:calc(var(--M) * .1652)}
+  .is-take .voices__man[data-man="1"]{top:calc(var(--M) * .1778)}
+}
+/* the plain band, side by side (reduced motion, or a screen too short for the takeover): the same idea, the mark
+   and the backer standing on the band's own foot instead of being cut in mid air above its padding */
+@media (min-width:900px){
+  .voices.is-static{padding-bottom:0}
+  .is-static .voices__grid{align-items:end}
+  .is-static .voices__stage{padding-bottom:var(--section)}
+}
 @media (prefers-reduced-motion:reduce){
   .voices__man,.voice,.voice>*,.voices__dash::after{transition:none!important}
 }
@@ -371,12 +401,10 @@ html[data-live="green"] .how{--live:#4ECA5F}   /* review option (?live=green): t
   .voices__grid{grid-template-columns:minmax(0,1fr)}
   .voices__mark{grid-column:1;grid-row:1;justify-self:end;width:min(78%,500px);margin-right:calc(min(78%,500px) * .2241)}
   .voices__stage{grid-column:1;grid-row:2;margin-top:clamp(40px,6vw,56px)}
-  .is-turns .voice{align-self:start}
   /* the takeover: his words at the top, the mark on the screen's floor, his shoulder on the screen's edge */
   .is-take .voices__grid{align-items:start;padding-top:calc(var(--nav-h) + clamp(20px,4.4vh,48px))}
   .is-take .voices__stage{grid-row:1;margin:0;align-self:start}
   .is-take .voices__mark{right:calc(var(--M) * .2241)}   /* his shoulder on the content edge here too */
-  .is-take .voices__dashes{position:static;margin-top:clamp(24px,3.4vh,36px)}   /* under the words, clear of the figure (design review: at 390 they sat on his suit) */
 }
 @media (max-width:699.98px){
   .voices{--M:min(104vw,460px)}
@@ -386,3 +414,9 @@ html[data-live="green"] .how{--live:#4ECA5F}   /* review option (?live=green): t
 
 /* ---------- 08 Suppliers: the yard from above, centred on the forklift and the trailer ---------- */
 .suppliers__img img{object-position:50% 50%}
+
+/* ---------- Footer: the logo half as big again (Luke, 15 Dec: "make the invensa logo bigger in the footer so it feels a
+   bit more modern and bold ... like maybe 50% bigger") ----------
+   It was the width of "Inventory on demand" under it (9.175 of the tagline's size); now 1.5 times that. On phones it
+   still stops at the column. */
+.footer__logo{--art:min(calc(var(--fs-h4) * 13.76), 100% + 1px)}
