@@ -365,7 +365,7 @@
     if (figs.length !== 2 || men.length !== 2 || dashes.length !== 2 || !pin || !stage || !mark) return null;
     // the takeover's script, in screen heights of scroll after the band pins: the ground darkens over the first .35, the
     // words and Jose arrive at .22, Symon takes over at 1.1 (a little either way, so it never flickers), the band lets go at 2.1
-    var T = 2.1, FADE = .35, LIT = .22, SWAP = 1.1, HYS = .04;
+    var T = 2.1, FADE = .28, LIT = .16, SWAP = 1.1, HYS = .04;   // the dark and the words a little sooner (Luke, 15 Dec: "a lot of waiting"): were .35 and .22
     // white to the dark ground by way of Smart Purple (a straight mix went through a dead grey-lilac, design review 15 Dec);
     // the 10% tint to the dark tint, a half step from the ground so the bar no longer strikes through the words
     var BG0 = [255, 255, 255], BGM = [112, 47, 138], BG1 = [60, 25, 73], TI0 = [241, 234, 243], TI1 = [71, 29, 88];

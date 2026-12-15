@@ -337,6 +337,8 @@ html[data-live="green"] .how{--live:#4ECA5F}   /* review option (?live=green): t
    most and only ever downwards, so the cut at the foot of the cutout never rises above the slot's floor) */
 .is-turns .voices__man{opacity:0;transform:translateY(2%);transition:opacity .45s cubic-bezier(.4,0,1,1),transform .6s cubic-bezier(.4,0,1,1)}   /* out first, quickly: the two never show at once */
 .is-turns.is-lit .voices__man.is-on{opacity:1;transform:none;transition:opacity 1.3s var(--ease) .5s,transform 2s var(--ease) .5s}
+/* Luke, 15 Dec: "the first portrait comes in when the oversized quote marks do ... atm there's a lot of waiting to get to that section and THEN for the portrait to come up". In the takeover the first backer stands in the mark from the moment it scrolls into view, on the white ground; only the words wait for the dark */
+.is-take .voices__man[data-man="0"].is-on{opacity:1;transform:none}
 /* the plain band: a section's padding; the dark ground */
 .voices.is-static,.voices:not(.is-take){padding-block:var(--section)}
 /* the takeover: the band pins for 2.1 screens (fade in, Jose, Symon), filling the screen */
