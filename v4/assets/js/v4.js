@@ -134,7 +134,7 @@
       // fx..fy..fw..fh is still the block's area: the pull button's target and the pointer's hot zone.
       var fx = X(b0) - s / 2, fy = Y(1) - s / 2, fw = bw * s, fh = bh * s;
       var AB = { x1: X(bw - 1) + s * .5, x2: X(b0) - s * .5 }, BC = { x1: X(b0 + bw - 1) + s * .5, x2: X(c0) - s * .5 };
-      var yR = Y(rows - 1) + (s >= 30 ? 5 : 3), tMaj = s >= 30 ? 11 : 7, tMin = s >= 30 ? 6 : 4, fs = s >= 30 ? 12 : 11;
+      var yR = Y(rows - 1) + (s >= 30 ? 5 : 3), tMaj = s >= 30 ? 11 : 7, tMin = s >= 30 ? 6 : 4, fs = 12;   // 12px at every pitch (V4 QA, 15 Dec: 11px on phones was under the page's smallest text)
 
       if (svg) host.removeChild(svg);
       if (pullBtn) host.removeChild(pullBtn);
@@ -365,7 +365,7 @@
     if (figs.length !== 2 || men.length !== 2 || dashes.length !== 2 || !pin || !stage || !mark) return null;
     // the takeover's script, in screen heights of scroll after the band pins: the ground darkens over the first .35, the
     // words and Jose arrive at .22, Symon takes over at 1.1 (a little either way, so it never flickers), the band lets go at 2.1
-    var T = 2.1, FADE = .28, LIT = .16, SWAP = 1.1, HYS = .04;   // the dark and the words a little sooner (Luke, 15 Dec: "a lot of waiting"): were .35 and .22
+    var T = 1.7, FADE = .28, LIT = .16, SWAP = .9, HYS = .04;   // V4 QA (15 Dec): 2.1 screens for two quotes stalled the page before the close; 1.7 (each backer about .75 of a screen)   // the dark and the words a little sooner (Luke, 15 Dec: "a lot of waiting"): were .35 and .22
     // white to the dark ground by way of Smart Purple (a straight mix went through a dead grey-lilac, design review 15 Dec);
     // the 10% tint to the dark tint, a half step from the ground so the bar no longer strikes through the words
     var BG0 = [255, 255, 255], BGM = [112, 47, 138], BG1 = [60, 25, 73], TI0 = [241, 234, 243], TI1 = [71, 29, 88];
@@ -399,6 +399,13 @@
         // stays below the slot's floor); both are at the same point of the drift at the same point of their stretch
         men[0].style.translate = '0 ' + (20 * (1 - clamp01((s - LIT) / (SWAP - LIT)))).toFixed(1) + 'px';
         men[1].style.translate = '0 ' + (20 * (1 - clamp01((s - SWAP) / (T - SWAP)))).toFixed(1) + 'px';
+        // the first backer fades in as the mark rises into view (Luke, 15 Dec: "a bit weird the guy scrolling up totally
+        // with the quote mark, have him fade in a bit"): clear at .65 of a screen before the band pins, there by .15 before
+        // ("and make it all a really nice seamless transition": he also settles the last 36px as he clears, eased, so
+        // the fade, the rise and the scroll-long drift read as one move)
+        var a0 = clamp01((s + .7) / .6), e0 = a0 * a0 * (3 - 2 * a0);
+        men[0].style.opacity = s < LIT && a0 < 1 ? e0.toFixed(3) : '';
+        if (a0 < 1) men[0].style.translate = '0 ' + (20 + 36 * (1 - e0)).toFixed(1) + 'px';
       } else if (!manual) {   // the plain band: where it sits on the screen picks the speaker, as the fifth pass
         var r = stage.getBoundingClientRect(), c = (r.top + r.height / 2) / window.innerHeight;
         if (cur === 0 && c < .4) show(1); else if (cur === 1 && c > .56) show(0);
@@ -456,7 +463,7 @@
       if (!take) {
         root.classList.remove('is-take'); root.classList.add('is-static');
         root.style.removeProperty('--v-bg'); root.style.removeProperty('--v-tint'); root.style.removeProperty('--M'); root.setAttribute('data-theme', 'dark');
-        navSync(false); place(); men.forEach(function (m) { m.style.translate = ''; });
+        navSync(false); place(); men.forEach(function (m) { m.style.translate = ''; m.style.opacity = ''; });
         fill(cur === 0 ? 1 : 0, cur === 1 ? 1 : 0);
         setLit(lit || RM);
       }
@@ -471,6 +478,13 @@
     window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(layout, 150); });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { wasW = 0; layout(); });
     dashes.forEach(function (d, k) {
+      // a keyboard visitor tabbing to a dash is taken to that quote, so the focus ring is never white on the white
+      // ground before the band darkens (V4 QA, 15 Dec)
+      d.addEventListener('focus', function () {
+        if (!take || !d.matches(':focus-visible')) return;
+        var s = -root.getBoundingClientRect().top / (pin.offsetHeight || 1);
+        if (s < LIT || s > T || cur !== k) d.click();
+      });
       d.addEventListener('click', function () {
         quotes.setAttribute('aria-live', 'polite');
         if (take) {                                                          // go to the middle of that quote's stretch

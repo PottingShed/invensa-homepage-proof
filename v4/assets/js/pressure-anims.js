@@ -90,7 +90,23 @@
     }
     fit();
     g.fit = fit;
+    keepLegible(parent.ownerSVGElement || parent, g, x, y);
     return g;
+  }
+  /* V4 QA (15 Dec): the tiles scale with their column, and below about 384px wide the chips' 12.5 units drew under 12px
+     on screen (10.6px at 340). Each chip scales up about its own anchor point just enough to stay at 12px or more; the
+     drawing around it is untouched. One observer for every tile; it writes only to the chips, never to the tile's size. */
+  var chipSets = [], chipRO = window.ResizeObserver ? new ResizeObserver(function (es) { es.forEach(function (e) { scaleChips(e.target); }); }) : null;
+  function scaleChips(svg) {
+    var w = svg.getBoundingClientRect().width; if (!w) return;
+    var k = Math.max(1, 384 / w);
+    (svg.__chips || []).forEach(function (c) {
+      c.g.setAttribute('transform', k === 1 ? '' : 'translate(' + c.x + ' ' + c.y + ') scale(' + k.toFixed(3) + ') translate(' + -c.x + ' ' + -c.y + ')');
+    });
+  }
+  function keepLegible(svg, g, x, y) {
+    if (!svg.__chips) { svg.__chips = []; if (chipRO) chipRO.observe(svg); }
+    svg.__chips.push({ g: g, x: x, y: y });
   }
   /* Outline icons, one family (Luke preferred the outline set): 24 grid, 1.5 stroke at any size, square caps. */
   var ICONS = {

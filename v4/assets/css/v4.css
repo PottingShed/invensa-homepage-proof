@@ -342,7 +342,7 @@ html[data-live="green"] .how{--live:#4ECA5F}   /* review option (?live=green): t
 /* the plain band: a section's padding; the dark ground */
 .voices.is-static,.voices:not(.is-take){padding-block:var(--section)}
 /* the takeover: the band pins for 2.1 screens (fade in, Jose, Symon), filling the screen */
-.voices.is-take{height:calc(100vh * 3.1);height:310svh;padding:0;background:var(--v-bg,var(--aubergine))}
+.voices.is-take{height:calc(100vh * 2.7);height:270svh;padding:0;background:var(--v-bg,var(--aubergine))}
 /* Luke, 15 Dec: "reduce the gap between awards and the testimonials its too big". Before it pins, the takeover's
    screen is white above the mark, so the Backing band's own foot comes down to the room the awards ledger needs */
 .backing:has(+ .voices.is-take){padding-bottom:clamp(24px,3vw,40px)}
@@ -422,3 +422,33 @@ html[data-live="green"] .how{--live:#4ECA5F}   /* review option (?live=green): t
    It was the width of "Inventory on demand" under it (9.175 of the tagline's size); now 1.5 times that. On phones it
    still stops at the column. */
 .footer__logo{--art:min(calc(var(--fs-h4) * 13.76), 100% + 1px)}
+
+
+/* ---------- V4 QA (15 Dec, "a full and meticulous design and responsive qa"): fixes from the fresh design review ----------
+   Each measured before and after; the review's notes are in docs/amends/round-05.md. */
+/* the h2 grows with the screen from 390 instead of holding its phone size up to 819px (it was 34px at both 390 and
+   768, so the tablet read as a big phone): 34px at 390, 43px at 768, 59.76px at 1440 as before */
+:root{--fs-h2:clamp(34px, calc(1.527rem + 2.453vw), 1440px * .0415)}
+/* the hero's display size the same way: it held 7.6vw, so at 768 the headline sat at 58px in a full screen of purple; now 53px at 390, 74px at 768, 109px at 1440 as before */
+:root{--fs-display:clamp(50px, calc(2rem + 5.4vw), 1440px * .076)}
+/* 02: three across from 960px, as on desktop (it stacked to 1,475px at 1024 with a third of the row empty); between
+   700 and 960 each scene is a row with the drawing on seven columns, so nothing inside it draws small */
+@media (min-width:960px) and (max-width:1099.98px){
+  .scenes{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--col-gap)}
+  .scene{display:block}
+  .scene__cap{margin-top:20px}
+}
+@media (min-width:700px) and (max-width:959.98px){
+  .scene{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+}
+/* 04: the chart's note at a real measure (62ch of Red Hat Text 13px ran to 91 characters a line) */
+.timeline .smallprint{max-width:min(100%,400px)}
+/* 10: the closing banner fits a tablet or phone screen (it was 1,063px tall at 768x1024 and 900px at 390x844); the film
+   in points keeps the room under the words */
+@media (max-width:899.98px){.cta__grid::after{height:min(84vw,460px)}}
+/* the two dashes: 44px wide as well as tall, the touch target guidance (they were 42 wide); the rule keeps its 32px */
+.voices__dash{width:44px}
+.voices__dash::before,.voices__dash::after{right:12px}
+/* footer: on phones the three legal links wrap whole, never inside a link ("Terms of / Use" at 320) */
+.footer__legal{flex-wrap:wrap;row-gap:4px}
+.footer__legal li{flex:none}   /* whole links move to the next row; no nowrap, so the 44px touch area is free to overhang */
