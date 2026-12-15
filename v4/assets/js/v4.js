@@ -366,9 +366,12 @@
     // the takeover's script, in screen heights of scroll after the band pins: the ground darkens over the first .35, the
     // words and Jose arrive at .22, Symon takes over at 1.1 (a little either way, so it never flickers), the band lets go at 2.1
     var T = 2.1, FADE = .35, LIT = .22, SWAP = 1.1, HYS = .04;
-    var BG0 = [255, 255, 255], BG1 = [60, 25, 73], TI0 = [241, 234, 243], TI1 = [81, 34, 99];   // white to the dark ground; the 10% tint to the dark tint
+    // white to the dark ground by way of Smart Purple (a straight mix went through a dead grey-lilac, design review 15 Dec);
+    // the 10% tint to the dark tint, a half step from the ground so the bar no longer strikes through the words
+    var BG0 = [255, 255, 255], BGM = [112, 47, 138], BG1 = [60, 25, 73], TI0 = [241, 234, 243], TI1 = [71, 29, 88];
     var cur = -1, manual = false, take = false, lit = false, raf = 0, wasW = 0, wasH = 0, dark = -1;
     function mix(a, b, k) { return 'rgb(' + a.map(function (v, i) { return Math.round(v + (b[i] - v) * k); }).join(',') + ')'; }
+    function ground(k) { return k < .55 ? mix(BG0, BGM, k / .55) : mix(BGM, BG1, (k - .55) / .45); }
     function show(i) {
       if (i === cur) return; cur = i;
       figs.forEach(function (f, k) { f.classList.toggle('is-active', k === i); });
@@ -381,7 +384,7 @@
     function setDark(k) {
       var q = Math.round(k * 200) / 200;
       if (q === dark) return; dark = q;
-      root.style.setProperty('--v-bg', mix(BG0, BG1, q)); root.style.setProperty('--v-tint', mix(TI0, TI1, q));
+      root.style.setProperty('--v-bg', ground(q)); root.style.setProperty('--v-tint', mix(TI0, TI1, q));
       if (q > .5) root.setAttribute('data-theme', 'dark'); else root.removeAttribute('data-theme');   // the cursor reads it
     }
     function tick() {
@@ -389,26 +392,45 @@
       if (take) {
         var rr = root.getBoundingClientRect(), s = -rr.top / (pin.offsetHeight || 1), e = clamp01(s / FADE);
         setDark(e * e * (3 - 2 * e)); setLit(s >= LIT);
-        dimNav(dark > .5 && rr.top <= 1 && rr.bottom >= pin.offsetHeight - 1);   // pinned only: once it lets go, its words scroll under the nav, which needs its bar back
+        navSync(rr.top <= 1 && rr.bottom > (navEl ? navEl.offsetHeight : 76));   // while the band is under the nav, pinned or leaving
         if (cur === 0 && s > SWAP + HYS) show(1); else if (cur === 1 && s < SWAP - HYS) show(0);
         fill(clamp01((s - LIT) / (SWAP - LIT)), clamp01((s - SWAP) / (T - .1 - SWAP)));
-        var drift = (30 * (1 - clamp01(s / T))).toFixed(1) + 'px';        // 30px low as the band pins, at rest as it lets go
-        men.forEach(function (m) { m.style.translate = '0 ' + drift; });
+        // each backer drifts up 20px across his own stretch, never above his resting place (so the cut at his foot
+        // stays below the slot's floor); both are at the same point of the drift at the same point of their stretch
+        men[0].style.translate = '0 ' + (20 * (1 - clamp01((s - LIT) / (SWAP - LIT)))).toFixed(1) + 'px';
+        men[1].style.translate = '0 ' + (20 * (1 - clamp01((s - SWAP) / (T - SWAP)))).toFixed(1) + 'px';
       } else if (!manual) {   // the plain band: where it sits on the screen picks the speaker, as the fifth pass
         var r = stage.getBoundingClientRect(), c = (r.top + r.height / 2) / window.innerHeight;
         if (cur === 0 && c < .4) show(1); else if (cur === 1 && c > .56) show(0);
       }
     }
     function ask() { if (!raf) raf = requestAnimationFrame(tick); }
-    // while the dark screen holds, the nav drops its white bar and goes back to its over-the-hero look (v4.css)
-    var navEl = document.querySelector('.nav'), dimmed = false;
-    function dimNav(v) { if (v !== dimmed) { dimmed = v; document.documentElement.classList.toggle('is-voices-dark', v); } }
+    // while the band is under the nav, the nav's bar takes the band's colour at every moment (no white bar over the
+    // fade, no frosted bar over the dark as it leaves), and its type turns white once the ground is dark (v4.css)
+    var navEl = document.querySelector('.nav'), navOn = false, navDk = false, docEl = document.documentElement;
+    function navSync(under) {
+      if (under !== navOn) { navOn = under; docEl.classList.toggle('is-voices-nav', under); }
+      if (under) docEl.style.setProperty('--vnav', ground(Math.max(dark, 0))); else docEl.style.removeProperty('--vnav');
+      var dk = under && dark > .5;
+      if (dk !== navDk) { navDk = dk; docEl.classList.toggle('is-voices-dark', dk); }
+    }
+    // both quotes start at one height (design review: centring each made the first line jump about 100px between the
+    // backers): the first line's capitals on the slot's top edge, or as near it as the longer quote allows
+    var CAP = .25;   // Red Hat Display at 1.16 leading: the line box's top to the capitals' top, in ems (measured)
+    function place() {
+      stage.style.removeProperty('margin-top');
+      if (!take || window.matchMedia('(max-width: 899.98px)').matches) return;
+      var pr = pin.getBoundingClientRect(), mr = mark.getBoundingClientRect(), qr = quotes.getBoundingClientRect(), dr = wrapD.getBoundingClientRect();
+      var navH = navEl ? navEl.offsetHeight : 76, fs = parseFloat(getComputedStyle(figs[0].querySelector('.voice__quote')).fontSize);
+      var want = mr.top - pr.top - fs * CAP, lo = navH + Math.max(24, pr.height * .05), hi = dr.top - pr.top - 40 - qr.height;
+      stage.style.marginTop = (Math.max(lo, Math.min(want, hi)) - navH).toFixed(1) + 'px';
+    }
     // the takeover only where the band fits a screen: the words clear the nav and the dashes, and, stacked, the head
     function fits() {
       var pr = pin.getBoundingClientRect(), sr = stage.getBoundingClientRect(), dr = wrapD.getBoundingClientRect(), mr = mark.getBoundingClientRect();
       var nav = document.querySelector('.nav'), top = (nav ? nav.offsetHeight : 76) + 8;
-      if (sr.top - pr.top < top || sr.bottom > dr.top - 16) return false;
       var stacked = window.matchMedia('(max-width: 899.98px)').matches;     // the words above the mark (v4.css)
+      if (sr.top - pr.top < top || (!stacked && sr.bottom > dr.top - 16)) return false;   // stacked, the dashes sit under the words
       if (!stacked) return sr.right + 24 < mr.left + mr.width * .68;          // side by side: the words clear his head's left edge
       return sr.bottom + 20 < mr.bottom - mr.width * .70;                     // stacked: his head is .7 of the mark's width above its floor
     }
@@ -416,12 +438,21 @@
       var W = window.innerWidth, H = window.innerHeight;
       if (wasW && W === wasW && Math.abs(H - wasH) < 120) return;            // a phone's toolbar coming and going is not a new layout
       wasW = W; wasH = H; dark = -1;
+      root.style.removeProperty('--M'); var small = false;
       root.classList.remove('is-static'); root.classList.add('is-take'); take = true;
-      take = !RM && fits();
+      place();
+      if (window.matchMedia('(max-width: 899.98px)').matches) {
+        // stacked (tablets and phones): the backer as big as the room under the words allows, his crown about .67 of
+        // the mark's width above the floor (design review: at 768 and 390 he had shrunk to a thumbnail under a gap)
+        var pr = pin.getBoundingClientRect(), sr = stage.getBoundingClientRect();
+        var room = (pr.bottom - sr.bottom - 28) / .72, small = room < 300;   // short phones: the plain band, where he shows at full size
+        if (!small) root.style.setProperty('--M', Math.min(room, window.innerWidth * 1.3, 760).toFixed(0) + 'px');
+      }
+      take = !RM && !small && fits();
       if (!take) {
         root.classList.remove('is-take'); root.classList.add('is-static');
-        root.style.removeProperty('--v-bg'); root.style.removeProperty('--v-tint'); root.setAttribute('data-theme', 'dark');
-        dimNav(false); men.forEach(function (m) { m.style.translate = ''; });
+        root.style.removeProperty('--v-bg'); root.style.removeProperty('--v-tint'); root.style.removeProperty('--M'); root.setAttribute('data-theme', 'dark');
+        navSync(false); place(); men.forEach(function (m) { m.style.translate = ''; });
         fill(cur === 0 ? 1 : 0, cur === 1 ? 1 : 0);
         setLit(lit || RM);
       }
@@ -434,6 +465,7 @@
     window.addEventListener('scroll', ask, { passive: true });
     var rt = 0;
     window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(layout, 150); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { wasW = 0; layout(); });
     dashes.forEach(function (d, k) {
       d.addEventListener('click', function () {
         quotes.setAttribute('aria-live', 'polite');
@@ -510,9 +542,9 @@
   /* ---------- Closing banner: the film read as points (Luke, 15 Dec: "add some more tech magic to the bottom CTA ...
      create a bit of awe and wonder"; then "this is impossible to read so needs way more design refining") ----------
      Film A plays unseen and is read, frame by frame, onto a grid of points at a quarter of the Precision Points pitch,
-     on the field's own origin (every fourth point is one of the field's). It has its own space: columns 7 to 12 and
-     off the right edge, beside the copy, or below the copy on narrow screens. Nothing of the picture sits under the
-     type. At its inner edge the picture dissolves into the field's grid. Each point's area follows the light in its
+     on the field's own origin (every fourth point is one of the field's). It has its own space: right of the copy and
+     off the right edge, or below the copy on narrow screens. Nothing of the picture sits under the type. The field's
+     grid runs on under it, so the picture grows out of the grid over a long, eased run rather than starting at an edge. Each point's area follows the light in its
      patch of film, as a halftone does, and each shot is exposed on its own (its darkest 4% and brightest 1% become
      an empty point and a full one), so a night yard reads as well as a bright warehouse. Points ease towards
      each new frame, so the film's hard cuts become a flow of points from one scene to the next. As the band arrives
@@ -544,15 +576,17 @@
       var bx = (W - (bc - 1) * big) / 2, by = (H - (br - 1) * big) / 2;
       sp = big / DIV;
       var ox = bx - sp * Math.floor(bx / sp), oy = by - sp * Math.floor(by / sp);
-      var hr = band.getBoundingClientRect(), h2 = band.querySelector('.h2'), sd = band.querySelector('.cta__side');
-      var rx0 = 0, ry0 = 0, fade;
-      if (side.matches) {                                                  // from column 7 (the title spans 1 to 6)
-        var gap = parseFloat(getComputedStyle(band.querySelector('.cta__grid')).columnGap) || 32;
-        rx0 = (h2 ? h2.getBoundingClientRect().right - hr.left : W * .5) + gap / 2;
-        fade = Math.min(240, (W - rx0) * .34);
+      var hr = band.getBoundingClientRect(), sd = band.querySelector('.cta__side'), rx0 = 0, ry0 = 0, fade;
+      if (side.matches) {
+        // Luke, 15 Dec: "make the fade into it on the left hand side look more seamless to the rest of the CTA section".
+        // The picture starts growing at column 7, just past the title's columns (1 to 6), and comes up out of the
+        // field's grid over two thirds of the room to the right, on a curve with no visible start
+        var h2 = band.querySelector('.h2');
+        rx0 = (h2 ? h2.getBoundingClientRect().right - hr.left : W * .5) + 48;
+        fade = Math.max(320, (W - rx0) * .66);
       } else {
-        ry0 = (sd ? sd.getBoundingClientRect().bottom - hr.top : H * .5) + 32;
-        fade = Math.min(120, (H - ry0) * .26);
+        ry0 = (sd ? sd.getBoundingClientRect().bottom - hr.top : H * .5) + 20;
+        fade = Math.max(150, (H - ry0) * .46);
       }
       band.style.setProperty('--film-x', side.matches ? rx0.toFixed(0) + 'px' : '100%');
       band.style.setProperty('--film-y', side.matches ? '100%' : ry0.toFixed(0) + 'px');
@@ -566,9 +600,17 @@
       if (st) { var s = st.getBoundingClientRect(); sx = s.left - hr.left + s.width / 2; sy = s.bottom - hr.top - s.height * .28; }
       for (var j = 0, k = 0; j < rows; j++) for (var i = 0; i < cols; i++, k++) {
         var x = ox + (i0 + i) * sp, y = oy + (j0 + j) * sp;
-        var f = clamp01(side.matches ? (x - rx0) / fade : (y - ry0) / fade);
+        // the dissolve's front drifts a little along its length, so it never reads as a ruled line, and each point
+        // takes a fixed nudge in the middle of the fade (a dither, set once, so nothing flickers)
+        var drift = side.matches ? 34 * Math.sin(y / H * 3.6 + .7) + 16 * Math.sin(y * .029 + 2.1)
+                                 : 18 * Math.sin(x / W * 4.2 + .4) + 8 * Math.sin(x * .041 + 1.3);
+        var f = clamp01(side.matches ? (x - rx0 - drift) / fade : (y - ry0 - drift) / fade);
+        f = f * f * f * (f * (f * 6 - 15) + 10);                           // smootherstep: no visible edge where it starts
+        f *= Math.sqrt(f);                                                 // and held back through the first half: a quarter strength at the middle
+        var hsh = Math.sin((i0 + i) * 12.9898 + (j0 + j) * 78.233) * 43758.5453; hsh -= Math.floor(hsh);
+        f = clamp01(f + (hsh - .5) * .5 * f * (1 - f));
         X[k] = x; Y[k] = y;
-        att[k] = f * f * (3 - 2 * f) * clamp01(Math.min(y, H - y) / (sp * 2));   // no half points at the band's edges
+        att[k] = f * clamp01(Math.min(y, H - y) / (sp * 2));                // no half points at the band's edges
         dist[k] = Math.hypot(x - sx, y - sy);
       }
       lastT = -1; lo = -1;

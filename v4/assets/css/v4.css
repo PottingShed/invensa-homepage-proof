@@ -54,21 +54,23 @@ html[data-tone="3"]{--aubergine:#4D205E;--aubergine-2:#5A2B6D;--hero-veil:rgba(7
 .cta__film{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 /* Luke, 15 Dec: "this is impossible to read so needs way more design refining". The points were everywhere, under the
    copy and over the field, so neither the picture nor the type read. Now the copy stacks in columns 1 to 6 on calm
-   purple and the film has columns 7 to 12 to itself, bleeding off the right edge; below 900px it sits under the copy,
-   bleeding off the bottom. The field's own grid and line stay with the copy and give way where the picture starts
-   (v4.js sets --film-x and --film-y) */
+   purple and the film takes the right of the band, bleeding off the edge; below 900px it sits under the copy,
+   bleeding off the bottom. The field's grid and line run across the whole band, quieter under the picture
+   (v4.js sets --film-x and --film-y where the picture starts to grow) */
 @media (min-width:900px){
   .cta__grid{row-gap:clamp(28px,2.6vw,40px);align-items:start}
   .cta .h2{grid-column:1 / span 6;margin-top:0}
   .cta__side{grid-column:1 / span 5;grid-row:2;padding-bottom:0}
-  .cta__field{-webkit-mask-image:linear-gradient(90deg,#000 calc(var(--film-x,100%) - 160px),transparent calc(var(--film-x,100%) + 60px));
-    mask-image:linear-gradient(90deg,#000 calc(var(--film-x,100%) - 160px),transparent calc(var(--film-x,100%) + 60px))}
+  /* the grid runs on under the picture at half strength (Luke: "a smoother transition"): it once stopped short of the
+     picture, leaving an empty strip between the two */
+  .cta__field{-webkit-mask-image:linear-gradient(90deg,#000 var(--film-x,100%),rgba(0,0,0,.5) calc(var(--film-x,100%) + 420px));
+    mask-image:linear-gradient(90deg,#000 var(--film-x,100%),rgba(0,0,0,.5) calc(var(--film-x,100%) + 420px))}
 }
 @media (max-width:899.98px){
   .cta{padding-bottom:0}
-  .cta__grid::after{content:"";display:block;height:min(100vw,540px)}   /* the picture's room */
-  .cta__field{-webkit-mask-image:linear-gradient(180deg,#000 calc(var(--film-y,100%) - 100px),transparent calc(var(--film-y,100%) + 40px));
-    mask-image:linear-gradient(180deg,#000 calc(var(--film-y,100%) - 100px),transparent calc(var(--film-y,100%) + 40px))}
+  .cta__grid::after{content:"";display:block;height:min(116vw,620px)}   /* the picture's room, with space for its long fade in */
+  .cta__field{-webkit-mask-image:linear-gradient(180deg,#000 var(--film-y,100%),rgba(0,0,0,.5) calc(var(--film-y,100%) + 260px));
+    mask-image:linear-gradient(180deg,#000 var(--film-y,100%),rgba(0,0,0,.5) calc(var(--film-y,100%) + 260px))}
 }
 
 /* ---------- 09 Contact banner: Smart Purple, the brand's own colour, as the page's last word ---------- */
@@ -283,25 +285,30 @@ html[data-live="green"] .how{--live:#4ECA5F}   /* review option (?live=green): t
    appear once the ground is dark.
    Person placement: the cutouts are 1600 square, head top at 17%, neck at 59%. Shown at 160% of the slot's width,
    standing 1% below its floor; --mx puts Jose's head at 68% across the slot, Symon's at 72%. The neck line is at 67% of .voices__fig. */
-.voices{--M:min(68vw,112vh,1080px);--tint-dk:#512263;background:var(--aubergine);color:var(--white);overflow-x:clip}
+.voices{--M:min(68vw,112vh,1080px);--tint-dk:#471D58;background:var(--aubergine);color:var(--white);overflow-x:clip}
 .voices__grid{position:relative;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--col-gap);align-items:center}
 .voices__mark{grid-column:5 / -1;grid-row:1;justify-self:start;position:relative;width:81.7%;aspect-ratio:454 / 284}   /* 1 / 1.2241: his shoulder ends on the column's edge */
 .voices__bar{position:absolute;top:0;bottom:0;width:52.86%;clip-path:polygon(49.58% 0,100% 0,69.58% 100%,0 100%)}
-.voices__bar--tint{left:0;background:var(--v-tint,var(--tint-dk))}   /* Smart Purple at 40% on the dark ground: enough to read as the mark's left bar, white on it 10:1 */
+.voices__bar--tint{left:0;background:var(--v-tint,var(--tint-dk))}   /* a half step up from the dark ground (design review, 15 Dec: at 40% purple its diagonal struck through every line of the quote); enough to read as the mark's left bar */
 .voices__bar--slot{right:0;background:var(--purple)}
 .voices__fig{position:absolute;right:0;bottom:0;width:52.86%;height:160%;
   clip-path:polygon(0 100%,26.18% 67%,-60% 67%,-60% 0,200% 0,200% 100%)}   /* the slot's left edge below the neck line; open above it and to the right */
 .voices__man{position:absolute;bottom:-1%;left:var(--mx,-8.6%);width:160%;max-width:none;height:auto;will-change:transform,opacity}
-.voices__man[data-man="1"]{--mx:-13.6%;display:none}   /* 3.8% right of the fifth pass, so his shoulder ends where Jose's does (Luke: "shift the portraits a tiny bit to the right") */
+.voices__man[data-man="1"]{--mx:-19.67%;width:166.4%;bottom:-5.64%;display:none}   /* design review, 15 Dec: 4% larger than Jose's
+   cutout, so the slot's edge cuts his shoulder cleanly (at Jose's size it ran 0 to 20px inside the edge, a tangent); his
+   right shoulder still ends on the content edge (Luke: "shift the portraits a tiny bit to the right") and his crown sits
+   at Jose's height, the extra length cut off at the slot's floor. Measured at 1440: crowns 247 and 247, shoulders to 1360 */
 .voices__stage{grid-column:1 / span 7;grid-row:1;position:relative;z-index:1}
 .voice{margin:0}
 .voice+.voice{margin-top:clamp(48px,5vw,72px)}
-.voice__quote{margin:0;font-family:var(--serif);font-weight:var(--serif-wght);font-size:clamp(27px,2.75vw,40px);line-height:1.16;
+.voice__quote{margin:0;font-family:var(--serif);font-weight:var(--serif-wght);font-size:clamp(22px,calc(14.4px + 1.6vw),38px);line-height:1.16;   /* one size that only ever grows with the screen (design review: 1024 had the smallest) */
   letter-spacing:-.02em;color:var(--white);text-indent:-.42em;text-wrap:pretty}
 .voice__quote p{margin:0}
-.voice__cap{display:flex;flex-direction:column;gap:4px;margin-top:clamp(24px,2.4vw,34px)}
-.voice__firm{font-family:var(--serif);font-weight:var(--serif-wght);font-size:var(--fs-h4);line-height:1.15;letter-spacing:-.012em;color:var(--white)}
-.voice__who{font-size:var(--fs-small);line-height:1.4;color:var(--on-dark)}
+/* one quiet attribution (design review, 15 Dec: the firm's name at heading size competed with the quote and left the
+   person pictured as the smallest line): the person and role first in white, the firm under them, one size */
+.voice__cap{display:flex;flex-direction:column;gap:0;margin-top:clamp(22px,2.2vw,32px)}
+.voice__who{order:-1;font-size:var(--fs-body);line-height:1.45;letter-spacing:.005em;color:var(--white)}
+.voice__firm{font-size:var(--fs-body);line-height:1.45;letter-spacing:.005em;color:var(--on-dark)}
 /* the two dashes (Luke: "just 2 dashes bottom left"). Each fills as you scroll through its quote in the takeover; as
    buttons they take you to either quote. 42 x 44 targets, the line 32px of it */
 .voices__dashes{display:flex;margin-top:clamp(36px,4vw,56px);margin-left:-1px}
@@ -339,19 +346,19 @@ html[data-live="green"] .how{--live:#4ECA5F}   /* review option (?live=green): t
    head is .7 of the mark's width above the floor, so it lands in the top quarter at any window shape) or 1080px. The
    words take six columns and come down a size, so his head always clears them */
 @supports (height:100svh){.voices{--M:min(68vw,112svh,1080px)}}
-.is-take .voice__quote{font-size:clamp(26px,2.5vw,36px)}
 .is-take .voices__pin{position:sticky;top:0;height:100vh;height:100svh;overflow:clip}
 .is-take .voices__grid{height:100%;padding-top:var(--nav-h)}
 .is-take .voices__mark{position:absolute;bottom:0;right:calc(var(--M) * .2241);width:var(--M);margin:0}   /* both shoulders end exactly on the content's right edge, the nav's button above them (Luke, 15 Dec) */
-.is-take .voices__stage{grid-column:1 / span 6;position:static;z-index:1;align-self:center}   /* a grid item keeps its z-index without being positioned, so the dashes place on the grid */
-.is-take .voice{align-self:center}   /* each quote centred on the screen, not on the longer one's floor */
+.is-take .voices__stage{grid-column:1 / span 6;position:static;z-index:1;align-self:start}   /* v4.js (place) sets its top */   /* a grid item keeps its z-index without being positioned, so the dashes place on the grid */
+.is-take .voice{align-self:start}   /* both quotes start at one height */
 .is-take .voices__dashes{position:absolute;left:0;bottom:clamp(16px,4vh,40px);margin:0}
 @media (prefers-reduced-motion:reduce){
   .voices__man,.voice,.voice>*,.voices__dash::after{transition:none!important}
 }
 /* while the takeover holds the screen dark (v4.js adds html.is-voices-dark), the nav lets go of its white bar and
    takes its over-the-hero look, so the dark runs to the top of the screen; its keyline stays, in white */
-.is-voices-dark .nav.is-solid{background:transparent;color:var(--white);-webkit-backdrop-filter:none;backdrop-filter:none}
+.is-voices-nav .nav.is-solid{background:var(--vnav,#fff);-webkit-backdrop-filter:none;backdrop-filter:none;transition-property:color}   /* the band's colour, solid, in step with the scroll */
+.is-voices-dark .nav.is-solid{color:var(--white)}
 .is-voices-dark .nav.is-solid::after{opacity:1;background:rgba(255,255,255,.16)}   /* the keyline stays, in white (Luke, 15 Dec: "keep the keyline separating the top nav, it disappears and so makes the content feel too low down") */
 .is-voices-dark .nav.is-solid .logo--white{opacity:1}
 .is-voices-dark .nav.is-solid .logo--purple{opacity:0}
@@ -369,14 +376,12 @@ html[data-live="green"] .how{--live:#4ECA5F}   /* review option (?live=green): t
   .is-take .voices__grid{align-items:start;padding-top:calc(var(--nav-h) + clamp(20px,4.4vh,48px))}
   .is-take .voices__stage{grid-row:1;margin:0;align-self:start}
   .is-take .voices__mark{right:calc(var(--M) * .2241)}   /* his shoulder on the content edge here too */
-  .is-take .voice__quote{font-size:clamp(30px,4.4vw,38px)}   /* a tablet's screen to fill: the words a size up */
+  .is-take .voices__dashes{position:static;margin-top:clamp(24px,3.4vh,36px)}   /* under the words, clear of the figure (design review: at 390 they sat on his suit) */
 }
 @media (max-width:699.98px){
   .voices{--M:min(104vw,460px)}
   .voices__mark{justify-self:start;width:100%;margin:0 0 0 -22.41%}   /* the tint bar runs off the left edge, his shoulder to the right one */
-  .voice__quote{font-size:clamp(23px,6.2vw,27px);line-height:1.18}
-  .is-take .voice__quote{font-size:clamp(21px,5.6vw,25px)}
-  .voice__firm{font-size:20px}
+  .voice__quote{line-height:1.18}
 }
 
 /* ---------- 08 Suppliers: the yard from above, centred on the forklift and the trailer ---------- */
