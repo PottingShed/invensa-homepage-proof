@@ -1,0 +1,466 @@
+/* =====================================================================================================================
+   V4 (Charlotte's feedback, 10 Dec 2026). Loaded after V2's own stylesheets: every change V4 makes to V2's look is here,
+   so V2 stays exactly as approved and V4 is one file to port. Rationale and what was rejected: docs/decisions.md (15 Dec)
+   and docs/amends/round-04.md.
+   The middle ground between V2 and V3 (Charlotte: "V2's dark purple is preferred ... but does feel slightly too departed
+   from the original brand guidelines"):
+   - the dark ground takes a quarter step from V2's aubergine towards Smart Purple (#2A1233 to #702F8A, 25%: #3C1949):
+     "slightly" closer to the brand, with V2's depth kept. The first pass went halfway (#4D205E) and Luke found the page
+     worse for it: the hero went milky. Both are kept as review options, ?tone=1 (V2's aubergine) and ?tone=3 (halfway);
+   - the closing banner becomes Smart Purple itself, V3's ground, the one band in the brand's full colour;
+   - a partner-quotes band joins the dark bands, so the page sits nearer the guidelines' purple and white (p20).
+   ===================================================================================================================== */
+:root{
+  --aubergine:#3C1949;      /* V4 dark ground (token name kept so V2's rules follow): hero overlay, Why, quotes, menu */
+  --aubergine-2:#482055;    /* hover on dark */
+  --hero-veil:rgba(60,25,73,.8);
+  /* V6 (18 Dec): the veil over the hero's film, and the ground of the closing band: one colour, so the two match.
+     Main option (Nat, 18 Dec): V2's aubergine #2A1233 at 65%, for gravitas (the client's worry about Smart Purple).
+     ?veil=1 shows the other option: Smart Purple #702F8A at 70%, "more on brand, more footage showing". Not chosen:
+     #3C1949 and #56246A. The band takes the colour only (no strength). */
+  --veil-rgb:42,18,51;
+  --veil-a:.65;
+  --veil:rgb(var(--veil-rgb));
+  --media-dark:#210E29;     /* behind photos on dark while they load */
+}
+.hero__film::after{background:var(--hero-veil)} /* V2's 80% flat overlay in the chosen ground: unused since the hero took V3's film layer (01, below) */
+
+/* ---------- 01 Hero: V2's film under a purple veil, no dots (V6, Charlotte, 18 Dec) ----------
+   Charlotte: "keep the footage the same as in V2 and remove the dots", "the purple overlay now is a bit heavy ...
+   could you reduce?" and "is there another shade we could work with?". The film is V2's, in colour, under a flat veil
+   of the veil colour at 65% (V2's was 80%). V4's hero (dots build, greyscale film multiplied on Smart Purple) is in
+   site/v4-r6/. */
+.hero{background:var(--veil)}
+.hero__inner{justify-content:flex-start}
+.hero__copy{text-align:left;align-items:flex-start}
+/* the scroll cue is V2's again: centred at the foot of the hero (V4 pushed it to the page's left edge, where it got lost); phones keep V2's left edge from main.css */
+.hero__cue-line{background:linear-gradient(rgba(255,255,255,0),rgba(255,255,255,.6) 30%,rgba(255,255,255,.6))} /* V2's .34 vanishes over live footage; .6 reads without shouting */
+.hero__cue-dot{width:6px;height:6px;margin:-3px 0 0 -3px}
+.hero__sub{max-width:30ch}
+/* V6 (Nat, 18 Dec): "inventory" goes on the first line, so the first line is a little longer than the second. A real <br>
+   (aria-hidden, a space before it) switched on where the line has room; below that the words wrap on their own. */
+.br-sub{display:none}
+@media (min-width:380px){.hero__sub{max-width:none;text-wrap:wrap}.br-sub{display:inline}}
+.hero__film{z-index:-1;opacity:0;transition:opacity 1.2s var(--ease-io)}
+.hero__film.is-on{opacity:1}
+.hero__film::after{display:block;background:rgba(var(--veil-rgb),.3)}
+.hero__media{inset:-8% 0}
+/* V6 hero grade (Nat, 18 Dec, picked from four options: V4's greyscale, the same with more contrast, a purple gradient map with
+   Smart Purple mid-tones, and this one): the film is taken to grey, its contrast stretched, then mapped onto three stops:
+   shadows #2A1233 (the aubergine), mid-tones #4D205E (halfway between that and Smart Purple, for gravitas), highlights #EEE6F3.
+   The brand colour shows in every tonal range and the footage keeps its full detail. The veil is a light 30%, only for the
+   white headline. The ramp is the SVG filter #ps-grade in index.html. FOR LAUNCH: bake this grade into the film file itself
+   (Jamie) and drop the filter; it runs live on the video, which is fine for review and heavy for real use. */
+.hero__media video{filter:url(#ps-grade)}
+/* Pause motion (V3 review; WCAG 2.2.2): the footer's one control that stops everything moving on its own. main.js sets
+   html.motion-paused and remembers it; under reduced motion nothing moves, so it isn't shown */
+.footer__motion{display:inline-block;padding-block:4px;font-size:var(--fs-fine);color:var(--muted);transition:color .4s var(--ease)}
+.footer__motion:hover{color:var(--purple)}
+.motion-paused .hero__cue-dot{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.footer__legal li:has(.footer__motion){display:none}}
+@media (pointer:coarse){.footer__motion{position:relative}.footer__motion::after{content:"";position:absolute;left:-6px;right:-6px;top:50%;height:44px;margin-top:-22px}}
+
+/* ---------- 09 Contact banner: V2's dots band, on the hero's purple (V6, Charlotte, 18 Dec) ---------- */
+.cta{background:var(--veil)}
+.cta::before{background:radial-gradient(70% 70% at 50% 50%, rgba(255,255,255,.06) 0%, rgba(255,255,255,0) 70%)} /* the barely-there lift */
+.cta .btn--light{color:var(--veil)}
+.cta .btn--light:hover{background:var(--tint-10)}
+
+/* ---------- Buttons and text links: hovers you can't miss (Luke, 15 Dec: "can we make the hover states on ctas more
+   obvious please") ----------
+   One vocabulary on every ground. A filled button empties to its outline and its label rolls up, a fresh copy rising
+   from below (the copy is the label's own text-shadow, so there is no second word for a screen reader). A text link's
+   underline draws in from the left at full strength, and runs off to the right as you leave. Keyboard focus gets the
+   same states. Mouse only for the hovers: on touch they would stick after a tap. */
+.btn{overflow:hidden;transition:background-color .45s var(--ease),color .45s var(--ease),box-shadow .45s var(--ease),transform .5s var(--ease)}
+.btn__label{display:block;text-shadow:0 2.2em currentColor;transition:transform .6s var(--ease)}
+@media (hover:hover) and (pointer:fine){
+  .btn:hover .btn__label{transform:translateY(-2.2em)}
+  .btn:hover,.nav.is-solid .nav__cta:hover{background:transparent;color:var(--purple);box-shadow:inset 0 0 0 1px var(--purple)}
+  .btn--light:hover,.nav__cta:hover,.cta .btn--light:hover,.is-voices-dark .nav.is-solid .nav__cta:hover{background:transparent;color:var(--white);box-shadow:inset 0 0 0 1px var(--white)}
+}
+.btn:focus-visible .btn__label{transform:translateY(-2.2em)}
+.btn:focus-visible,.nav.is-solid .nav__cta:focus-visible{background:transparent;color:var(--purple);box-shadow:inset 0 0 0 1px var(--purple)}
+.btn--light:focus-visible,.nav__cta:focus-visible,.cta .btn--light:focus-visible,.is-voices-dark .nav.is-solid .nav__cta:focus-visible{background:transparent;color:var(--white);box-shadow:inset 0 0 0 1px var(--white)}
+.tlink{text-decoration:none;background-repeat:no-repeat;background-position:100% 100%,0 100%;background-size:0 1px,100% 1px;
+  background-image:linear-gradient(currentColor,currentColor),linear-gradient(rgba(112,47,138,.4),rgba(112,47,138,.4));
+  transition:background-size .7s var(--ease)}
+.tlink--light{background-image:linear-gradient(currentColor,currentColor),linear-gradient(rgba(255,255,255,.4),rgba(255,255,255,.4))}
+@media (hover:hover) and (pointer:fine){.tlink:hover{background-position:0 100%,0 100%;background-size:100% 1px,100% 1px}}
+.tlink:focus-visible{background-position:0 100%,0 100%;background-size:100% 1px,100% 1px}
+@media (prefers-reduced-motion:reduce){
+  .btn__label{transition:none}
+  .tlink{transition:none}
+}
+
+/* ---------- 01 Hero: the film band under it is gone, so nothing waits behind it ---------- */
+.challenge{position:relative;z-index:1}
+
+/* ---------- 03 How it works: a live model the three steps drive (second pass, 15 Dec) ----------
+   Luke: "where are the more techy playful interactions in a couple of key areas, a bit like the gravity site". The
+   first pass drew a loop to watch; this one answers the visitor (v4.js Flow). Hover, focus or tap a step, or a sentence
+   of the heading, and that stage of the model comes forward; the block of held stock is itself a button that pulls a
+   unit. Left alone it plays buy, hold, pull, and the keyline over the current step fills.
+   Colour tells who owns the stock: grey with your supplier, Smart Purple while we own it, ink once it is yours.
+   Text never dims below the AA floor (#6A6470); only the drawing, which is decorative, goes fainter. */
+.how{--live:var(--purple)}
+.how.is-live [data-clause]{transition:color .7s var(--ease)}
+.how.is-live .hl{color:inherit}
+.how[data-stage="0"] [data-clause="0"],.how[data-stage="1"] [data-clause="1"],.how[data-stage="2"] [data-clause="2"]{color:var(--purple)}
+
+.flow{margin-top:clamp(48px,6vw,88px);position:relative}
+.flow svg{display:block;overflow:visible}
+/* one grammar (fourth pass, Luke: "very clear and expertly designed"): size says unit or place, colour says whose,
+   outline says not bought yet. The field is the quietest; a place is the field's size in its owner's colour, a touch
+   stronger, so each cluster keeps its shape when it is empty */
+.fl-dot{fill:var(--purple);opacity:.2}
+.fl-slot{fill:var(--purple);opacity:.36}
+.fl-g--c .fl-slot{fill:var(--ink);opacity:.34}
+.fl-g{transition:opacity .9s var(--ease)}
+.fl-u{fill:var(--purple);opacity:0;transform:scale(.2);transform-box:fill-box;transform-origin:center;
+  transition:opacity .5s var(--ease),transform .8s var(--ease)}
+.fl-g--a .fl-u{fill:none;stroke:var(--purple);stroke-width:1.3}   /* not ours yet: in outline */
+.fl-g--c .fl-u{fill:var(--ink)}
+.fl-u.is-on{opacity:1;transform:none}
+.fl-u.is-on.is-away{opacity:.18;transform:scale(.55)}
+.fl-u.is-on.is-near{transform:scale(1.4)}
+/* arrival: lines draw, the stock assembles dot by dot, the rule's ticks follow */
+.flow:not(.is-drawn) .fl-u.is-on{opacity:0;transform:scale(.2)}
+.flow.is-drawn:not(.is-ready) .fl-g--a .fl-u{transition-delay:calc(.2s + var(--k) * 60ms)}
+.flow.is-drawn:not(.is-ready) .fl-g--b .fl-u{transition-delay:calc(.9s + var(--k) * 60ms)}
+.fl-line{stroke-width:1;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.3s var(--ease-io) .5s}
+.fl-line--pull{transition-delay:1.1s}
+.fl-tick{stroke:#C9BFCF;stroke-width:1;opacity:0;transition:opacity .5s var(--ease) calc(1.2s + var(--k) * 40ms),stroke .35s var(--ease)}
+.fl-tick.is-lit{stroke:var(--purple)}
+.fl-tick.is-now{stroke:var(--live);stroke-width:2}
+.fl-label{fill:var(--ink);letter-spacing:.01em;opacity:0;transition:opacity .6s var(--ease) 1.7s}
+.is-drawn .fl-line{stroke-dashoffset:0}
+.is-drawn .fl-tick,.is-drawn .fl-label{opacity:1}
+.flow.is-ready .fl-tick{transition-delay:0s}
+.fl-mover{fill:var(--live)}
+.fl-tail{stroke:var(--live);stroke-width:1.5;stroke-linecap:round;opacity:0}
+.fl-pulse{fill:none;stroke:var(--live);stroke-width:1;transform-box:fill-box;transform-origin:center;animation:fl-pulse 1.1s var(--ease) forwards}
+@keyframes fl-pulse{from{transform:scale(1);opacity:.7}to{transform:scale(3.4);opacity:0}}
+/* each stage brings its own part of the model forward */
+/* fourth pass: one step back for everything not playing (three different dims read as three different things); the
+   names and "12 months" sit outside the groups, so they never dim */
+.how[data-stage="0"] .fl-g--b,.how[data-stage="2"] .fl-g--b,
+.how[data-stage="1"] .fl-g--a,.how[data-stage="2"] .fl-g--a,.how[data-stage="0"] .fl-g--r,.how[data-stage="2"] .fl-g--r,
+.how[data-stage="0"] .fl-g--c,.how[data-stage="1"] .fl-g--c{opacity:.6}   /* .6 keeps the purple at 3.2:1 on white (WCAG 1.4.11); .45 fell to 2.3:1 */
+/* the held block is a button: click it and you pull a unit */
+.fl-pull{position:absolute;padding:0;border:0;background:none;border-radius:2px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.fl-pull:focus-visible{outline:2px solid var(--purple);outline-offset:8px}
+@media (hover:hover) and (pointer:fine){
+  /* over the block the cursor closes to a fine ring, so the unit it is about to take stays in view (V2's inverting
+     disc would cover it) */
+  html:has(.fl-pull:hover) .cursor.is-link{mix-blend-mode:normal}
+  /* third pass: the ink point read as a stray unit (fresh read), so the cursor closes to V2's fine purple ring, as over the nav */
+  html:has(.fl-pull:hover) .cursor.is-link .cursor__dot{transform:scale(.3636);background:transparent;box-shadow:inset 0 0 0 4px var(--purple);-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+
+/* the steps are the controls: number, title (a button) and line, under a keyline that fills while its stage plays */
+.step__num{display:block;font-size:var(--fs-label);line-height:1;letter-spacing:.04em;font-weight:500;color:var(--purple);
+  font-variant-numeric:tabular-nums;margin-bottom:clamp(20px,2.2vw,28px);transition:color .5s var(--ease)}
+.step__btn{font:inherit;letter-spacing:inherit;color:inherit;text-align:left;padding:0;border:0;background:none;cursor:pointer}
+.step__prog{display:none}
+.is-live .step+.step::before{display:none}            /* the keylines over the steps take the gutter rules' place */
+.is-live .step__prog{display:block;position:relative;height:1px;background:var(--line);margin-bottom:clamp(20px,2.2vw,28px)}
+.is-live .step__prog::after{content:"";position:absolute;inset:0;background:var(--purple);transform-origin:0 50%;transform:scaleX(var(--p,0))}
+.is-live .step:not(.is-active) .step__prog::after,.is-held .step__prog::after,.is-chosen .step__prog::after{transition:transform .7s var(--ease)}
+.is-live .step__title,.is-live .step p{transition:color .5s var(--ease)}
+.is-live .step:not(.is-active) .step__num{color:var(--muted)}
+@media (min-width:900px){
+  /* side by side, the steps not playing step back (never below the AA floor). Stacked, they are read one after
+     another, often with the drawing out of view, so there the copy stays at full strength */
+  .is-live .step:not(.is-active) .step__title,.is-live .step:not(.is-active) p{color:var(--muted)}
+}
+/* stacked: the steps' numbers key the three clusters in the drawing */
+.fl-key__n{font-variant-numeric:tabular-nums}
+.fl-key{font-size:12px;font-weight:500;letter-spacing:.04em;font-variant-numeric:tabular-nums;fill:var(--muted);transition:fill .5s var(--ease)}
+.how[data-stage="0"] .fl-key[data-i="0"],.how[data-stage="1"] .fl-key[data-i="1"],.how[data-stage="2"] .fl-key[data-i="2"]{fill:var(--purple)}
+@media (pointer:coarse){
+  .step__btn::after{content:"";position:absolute;inset:0}   /* the whole step is the target on touch */
+}
+@media (prefers-reduced-motion:reduce){
+  .fl-g,.fl-u,.fl-line,.fl-tick,.fl-label,.fl-key,.step__prog::after,.how [data-clause],.step__num,.step__title,.step p{transition:none!important}
+  .fl-pulse{animation:none;opacity:0}
+}
+/* V6: How it works, one plain diagram that plays once (v4.js HowStrip). The steps keep a keyline over each, which fills
+   while its line of the story plays; then everything rests (the keylines stay, full). */
+.how .steps{margin-top:clamp(28px,3vw,40px)}
+.flow--lite{margin-top:clamp(40px,5vw,72px)}
+.how .step__prog{display:block;position:relative;height:1px;background:var(--line);margin-bottom:clamp(20px,2.2vw,28px)}
+.how .step__prog::after{content:"";position:absolute;inset:0;background:var(--purple);transform-origin:0 50%;transform:scaleX(var(--p,0))}
+.how .step+.step::before{display:none}
+.hs{display:block;overflow:visible}
+.hs-line{stroke:var(--line);stroke-width:1}
+.hs-slot{fill:var(--line)}
+.hs-bg{fill:var(--line);opacity:.7}
+.hs-frame{fill:none;stroke:var(--purple);stroke-width:1;stroke-linecap:square;stroke-dasharray:1.02;stroke-dashoffset:1.02}
+.hs-lab{font:500 13px/1 "Red Hat Text",system-ui,sans-serif;letter-spacing:.02em;fill:var(--muted);transition:fill .5s var(--ease)}
+.how[data-stage="0"] .hs-lab[data-i="0"],.how[data-stage="1"] .hs-lab[data-i="1"],.how[data-stage="2"] .hs-lab[data-i="2"]{fill:var(--purple)}
+.step__title,.step p{transition:color .5s var(--ease)}
+@media (max-width:899.98px){
+  /* stacked, the steps are plain rows: title left, words right (the diagram above does the showing) */
+  .how .step__prog{display:none}
+  .step,.step+.step{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:var(--col-gap);align-items:baseline;padding:28px 0}
+  .step__title{grid-column:1;margin-bottom:0;align-self:baseline}
+  .step p{grid-column:2;margin-top:0;align-self:baseline}
+}
+@media (max-width:699.98px){
+  .step,.step+.step{display:block;padding:24px 0}
+  .step__title{margin-bottom:10px}
+}
+@media (prefers-reduced-motion:reduce){.hs-lab,.how .step__prog::after,.step__title,.step p{transition:none!important}}
+
+/* ---------- 07 Backing: the awards as a ledger on the stats' grid (second pass, 15 Dec) ----------
+   Luke: "the awards section needs a bit more work layout wise for it to fit it feels like an after thought". The first
+   pass set two awards in a row of three, so a third of the row stood empty and the logos floated. Now a ledger: one
+   full-width row per award between keylines of the stats' weight, the logo under the first figure, the award under the
+   second, who gave it under the third, so every edge lines up with the numbers above. Each organiser's logo as
+   supplied, at the same optical weight (matched by the height of the artwork's ink, not by box: the Euromoney mark
+   fills its file, the Industrial Excellence SVG has a margin inside its viewBox). */
+.prizes{margin-top:clamp(80px,8.4vw,120px)}
+.prizes__label{margin:0 0 clamp(20px,2vw,28px);font-family:var(--serif);font-weight:var(--serif-wght);font-size:var(--fs-h4);line-height:1.15;letter-spacing:-.012em;color:var(--ink)}   /* Luke, 15 Dec: "put awards title in the same type style as this" (the Sectors tabs, "Procurement"): the page's h4, as the tabs and the award names; it was the small grey label */
+.prize{margin:0;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--col-gap);align-items:center;
+  border-top:1px solid var(--line);padding-block:clamp(26px,2.6vw,36px)}
+.prize:last-child{border-bottom:1px solid var(--line)}
+.prize__logo{grid-column:1 / span 4;justify-self:start;display:block;width:auto;max-width:100%;object-fit:contain}
+.prize__logo--euromoney{height:48px;mix-blend-mode:multiply} /* multiply: the JPEG's white is the page's white, and any edge noise vanishes */
+.prize__logo--iea{height:68px;margin:-6px 0 -14px -5px} /* boxed to 48px like the Euromoney logo; the SVG's own margin trimmed optically, so its ink starts flush left */
+.prize figcaption{grid-column:5 / -1;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));column-gap:var(--col-gap);align-items:baseline}
+.prize__name{grid-column:1 / span 4;font-family:var(--serif);font-weight:var(--serif-wght);font-size:var(--fs-h4);line-height:1.15;letter-spacing:-.012em;color:var(--ink);text-wrap:balance}
+.prize__by{grid-column:5 / -1;font-size:var(--fs-small);line-height:1.45;color:var(--muted);text-wrap:balance}
+@media (max-width:899.98px){
+  /* the stats stack here, so the ledger keeps two columns: the logo, then the award over who gave it */
+  .prize{grid-template-columns:minmax(0,4fr) minmax(0,8fr)}
+  .prize__logo{grid-column:1}
+  .prize figcaption{grid-column:2;grid-template-columns:minmax(0,1fr);row-gap:8px}
+  .prize__name,.prize__by{grid-column:1}
+}
+@media (max-width:599.98px){
+  .prize{display:block;padding-block:24px 28px}
+  .prize figcaption{margin-top:22px}
+  .prize__logo--euromoney{height:40px}
+  .prize__logo--iea{height:54px;margin:-5px 0 -9px -4px}
+}
+/* the figures roll up once as they come into view (Luke, 15 Dec: "have the numbers count up ... but do it in a classy
+   way"; v4.js Odometer). Not a counter ticking through every number: each digit is a column that rolls once to its
+   figure on a slow ease, the last digit a full turn further, left to right. The column is its own digit's width (an
+   invisible copy holds it), and clips the roll top and bottom only, so the type sets exactly as it does at rest. */
+.odo{display:inline-flex}
+.odo__col{position:relative;display:inline-block;overflow:hidden;padding:0 .3em;margin:0 -.3em;   /* the padding gives a wider digit room to pass; the negative margin keeps the setting exact */
+  -webkit-mask-image:linear-gradient(180deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(180deg,transparent,#000 12%,#000 88%,transparent)}   /* digits soften as they pass the line's edges; a digit at rest sits between 14% and 82% of the line, clear of the fade */
+.odo__keep{visibility:hidden}
+.odo__strip{position:absolute;left:50%;top:0;display:flex;flex-direction:column;transform:translate(-50%,0)}
+.odo__strip>span{display:block;height:1.04em;line-height:1.04;text-align:center}
+.is-rolled .odo__strip{transform:translate(-50%,calc(var(--run) * -1.04em));transition:transform 2.6s cubic-bezier(.22,1,.36,1) calc(var(--i) * 90ms + .2s)}
+
+/* ---------- Parallax on the photos (Luke, 15 Dec: "ad som parallax to the images to keep some visual interest") ----------
+   The Why cards and the suppliers photo drift a little slower than the page (v4.js Parallax sets `translate`, which
+   composes with the hover zoom and the reveal's `transform` instead of fighting them). Each photo is 14% taller than
+   its frame and moves at most 7% either way, so no edge ever shows. Off under reduced motion. */
+.card__img[data-parallax]{top:-7%;bottom:auto;height:114%}
+.suppliers__img{position:relative}
+.suppliers__img img[data-parallax]{position:absolute;left:0;top:-7%;height:114%}
+@media (prefers-reduced-motion:reduce){[data-parallax]{translate:none!important}}
+
+/* ---------- 07b Partner quotes: a dark takeover, the backer bursting out of the quote mark (sixth pass, 15 Dec) ----------
+   The mark is Red Hat Display Black's own quote mark, built from the font's outline (two identical bars, each 240 x 284
+   units, the right one 214 units along; ink box 454 x 284). Each bar is a clip-path on its own box, so the shape is exact
+   at every size and nothing is an image. Left bar: a tint the words run over. Right bar: Smart Purple, the slot the
+   backer stands in.
+   Sixth pass (Luke: "see all of the persons right side ... bursting out of the mask"): the slot masks him on its left
+   edge and its floor only. Above the neck line he rises out of the top and over the left edge; his right shoulder runs
+   out past the slot's right edge. So the mark stands in from the right by 22.41% of its width, as far as Jose's
+   shoulder reaches past the slot (measured; Symon stands 3.8% further right to match), and both shoulders land
+   exactly on the content's right edge.
+   Colour: the band's own ground is the dark one (no script, reduced motion, or a screen it can't fill). In the takeover
+   (.is-take) v4.js sets --v-bg and --v-tint, white to the dark ground while the band pins, so it arrives white under
+   the white Backing band and the page dims around it: no edge ever shows. The words are white throughout; they only
+   appear once the ground is dark.
+   Person placement: the cutouts are 1600 x 2400 (the square ones' head and shoulders, the body carried on below), head top at 17% of the width down, neck at 59%. Shown at 160% of the slot's width,
+   hung so the old square would stand 1% below the slot's floor; --mx puts Jose's head at 68% across the slot, Symon's at 72%. The neck line is at 67% of .voices__fig. */
+.voices{--M:min(68vw,123vh - 114px,1080px);--tint-dk:#471D58;background:var(--aubergine);color:var(--white);overflow-x:clip}
+.voices__grid{position:relative;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--col-gap);align-items:center}
+.voices__mark{grid-column:5 / -1;grid-row:1;justify-self:start;position:relative;width:81.7%;aspect-ratio:454 / 284}   /* 1 / 1.2241: his shoulder ends on the column's edge */
+.voices__bar{position:absolute;top:0;bottom:0;width:52.86%;clip-path:polygon(49.58% 0,100% 0,69.58% 100%,0 100%)}
+.voices__bar--tint{left:0;background:var(--v-tint,var(--tint-dk))}   /* a half step up from the dark ground (design review, 15 Dec: at 40% purple its diagonal struck through every line of the quote); enough to read as the mark's left bar */
+.voices__bar--slot{right:0;background:var(--purple)}
+.voices__fig{position:absolute;right:0;bottom:0;width:52.86%;height:160%;
+  clip-path:polygon(0 100%,26.18% 67%,-60% 67%,-60% 0,200% 0,200% 100%)}   /* the slot's left edge below the neck line; open above it and to the right */
+.voices__man{position:absolute;top:16.5%;left:var(--mx,-11.8%);width:160%;max-width:none;height:auto;will-change:transform,opacity}   /* from the top: the cutouts are 2:3 now (Luke's longer portraits, 15 Dec), the head and shoulders where the square ones had them, the body carrying on below */
+.voices__man[data-man="1"]{--mx:-21.4%;width:166.4%;top:17.77%;display:none}   /* design review, 15 Dec: 4% larger than Jose's
+   cutout, so the slot's edge cuts his shoulder cleanly (at Jose's size it ran 0 to 20px inside the edge, a tangent); his
+   right shoulder still ends on the content edge (Luke: "shift the portraits a tiny bit to the right") and his crown sits
+   at Jose's height, the extra length cut off at the slot's floor. Measured at 1440: crowns 247 and 247, shoulders to 1360 */
+.voices__stage{grid-column:1 / span 7;grid-row:1;position:relative;z-index:1;display:flex;flex-direction:column}
+.voice{margin:0}
+.voice+.voice{margin-top:clamp(48px,5vw,72px)}
+.voice__quote{margin:0;font-family:var(--serif);font-weight:var(--serif-wght);font-size:clamp(22px,calc(14.4px + 1.6vw),38px);line-height:1.16;   /* one size that only ever grows with the screen (design review: 1024 had the smallest) */
+  letter-spacing:-.02em;color:var(--white);text-indent:-.42em;text-wrap:pretty}
+.voice__quote p{margin:0}
+/* one quiet attribution (design review, 15 Dec: the firm's name at heading size competed with the quote and left the
+   person pictured as the smallest line): the person and role first in white, the firm under them, one size */
+.voice__cap{display:flex;flex-direction:column;gap:0;margin-top:clamp(22px,2.2vw,32px)}
+.voice__who{order:-1;font-size:var(--fs-body);line-height:1.45;letter-spacing:.005em;color:var(--white)}
+.voice__firm{font-size:var(--fs-body);line-height:1.45;letter-spacing:.005em;color:var(--on-dark)}
+/* the two dashes (Luke: "just 2 dashes bottom left"). Each fills as you scroll through its quote in the takeover; as
+   buttons they take you to either quote. 42 x 44 targets, the line 32px of it */
+/* the dashes lead the column (Luke, 15 Dec, the centred mark): two rules above the first line, filling as each backer
+   speaks, about one line of the quote above its capitals. Under the words they had no fixed home (the two quotes are
+   different lengths), and on the mark's foot they ran into the bar's corner */
+.voices__dashes{display:flex;align-items:center;order:-1;margin:0 0 10px -1px}
+.voices__dashes[hidden]{display:none}
+.voices__dash{position:relative;width:42px;height:44px;padding:0;border:0;background:none;color:var(--white);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.voices__dash::before,.voices__dash::after{content:"";position:absolute;left:0;right:10px;top:50%;height:2px;margin-top:-1px;background:currentColor}
+.voices__dash::before{opacity:.3;transition:opacity .3s var(--ease)}
+.voices__dash::after{transform-origin:0 50%;transform:scaleX(var(--f,0))}
+.voices__dash:hover::before{opacity:.6}
+.voices__dash:focus-visible{outline:2px solid var(--white);outline-offset:-4px;border-radius:2px}
+.is-static .voices__dash::after{transition:transform .7s var(--ease)}
+/* the turns (the script adds .is-turns; .is-lit once the ground is dark, or once the plain band is seen) */
+.is-turns .voices__quotes{display:grid}
+.is-turns .voice{grid-area:1 / 1;align-self:start;margin:0;visibility:hidden;transition:visibility 0s .6s}
+.is-turns .voice>*{opacity:0;transform:translateY(16px);transition:opacity .5s var(--ease-io),transform .6s var(--ease-io)}
+.is-turns.is-lit .voice.is-active{visibility:visible;transition:visibility 0s}
+.is-turns.is-lit .voice.is-active>*{opacity:1;transform:none;transition:opacity 1.1s var(--ease) .5s,transform 1.5s var(--ease) .5s}
+.is-turns.is-lit .voice.is-active>.voice__cap{transition-delay:.68s}
+.is-turns .voices__man[data-man="1"]{display:block}
+/* seventh pass (Luke: "the person sliding up and down screen is a bit cheap they might need to just fade in with a
+   smaller amount of parallax movement"): each backer fades in, settling the last 3% of his height; the other fades
+   out as he arrives. In the takeover v4.js adds a slow drift through the scroll (the `translate` property, 30px at
+   most and only ever downwards, so the cut at the foot of the cutout never rises above the slot's floor) */
+.is-turns .voices__man{opacity:0;transform:translateY(2%);transition:opacity .45s cubic-bezier(.4,0,1,1),transform .6s cubic-bezier(.4,0,1,1)}   /* out first, quickly: the two never show at once */
+.is-turns.is-lit .voices__man.is-on{opacity:1;transform:none;transition:opacity 1.3s var(--ease) .5s,transform 2s var(--ease) .5s}
+/* Luke, 15 Dec: "the first portrait comes in when the oversized quote marks do ... atm there's a lot of waiting to get to that section and THEN for the portrait to come up". In the takeover the first backer stands in the mark from the moment it scrolls into view, on the white ground; only the words wait for the dark */
+.is-take .voices__man[data-man="0"].is-on{opacity:1;transform:none}
+/* the plain band: a section's padding; the dark ground */
+.voices.is-static,.voices:not(.is-take){padding-block:var(--section)}
+/* the takeover: the band pins for 2.1 screens (fade in, Jose, Symon), filling the screen */
+.voices.is-take{height:100vh;height:100svh;padding:0;background:var(--v-bg,var(--aubergine))}   /* V6 (Nat, 18 Dec): one screen tall, no pin (was 270svh) */
+/* Luke, 15 Dec: "reduce the gap between awards and the testimonials its too big". Before it pins, the takeover's
+   screen is white above the mark, so the Backing band's own foot comes down to the room the awards ledger needs */
+.backing:has(+ .voices.is-take){padding-bottom:clamp(24px,3vw,40px)}
+/* seventh pass (Luke: "either the person needs to be way bigger so the right hand side of the layout holds itself
+   well ... nice idea poorly executed"): the mark at 68% of the screen's width, never more than 1080px, and never so
+   tall that he crowds the screen (the height cap, with the centred pair below). The words take six columns and
+   come down a size, so his head always clears them */
+@supports (height:100svh){.voices{--M:min(68vw,123svh - 114px,1080px)}}
+.voices__pin{position:relative}
+.is-take .voices__pin{height:100vh;height:100svh;overflow:clip}
+.is-take .voices__grid{height:100%;padding-top:var(--nav-h)}
+.is-take .voices__mark{position:absolute;bottom:0;right:calc(var(--M) * .2241);width:var(--M);margin:0}   /* both shoulders end exactly on the content's right edge, the nav's button above them (Luke, 15 Dec). On the screen's floor when stacked; side by side the pair is centred (below) */
+.is-take .voices__stage{grid-column:1 / span 6;position:static;z-index:1;align-self:start}   /* v4.js (place) sets its top */
+/* Luke, 15 Dec: "the big quote mark shape and the profile image need to move up to be centered vertically on the page
+   with the bottoms of each aligning ... like its text left and image right", then, seeing it: "right layout but looks
+   weird with the cut off ... keep the layout like this but increase the quote mark size so it touches the bottom of
+   the screen and replace the people images so they are the same scale but now align to the bottom too".
+   Side by side, the layout is set as if the backer and a mark of width --M sat in the middle of the screen under the
+   nav's keyline (his crown to that mark's foot is .667 of --M, measured; --foot is the room left under it). The
+   backer keeps that place and that scale, and his longer cutout carries on down to the screen's floor. The mark is
+   drawn larger, from the same top edge down to the floor (its width --M + 1.5985 x --foot), scaled about its
+   slot's top left corner, so the slot's sloping edge still cuts him on the same line. The words hang from the mark's
+   top edge (v4.js, place), the dashes level with his crown. --M's height cap (123svh - 114px) keeps his crown 9% of
+   the screen clear of the nav on short screens; --foot never exceeds what the cutout can cover (.42 of --M).
+   Stacked screens: the mark on the screen's floor, under the words, as before. */
+@media (min-width:900px){
+  .is-take .voices__grid{--foot:min((100vh - var(--nav-h) - var(--M) * .667) / 2, var(--M) * .42)}
+  @supports (height:100svh){.is-take .voices__grid{--foot:min((100svh - var(--nav-h) - var(--M) * .667) / 2, var(--M) * .42)}}
+  .is-take .voices__mark{width:calc(var(--M) + var(--foot) * 1.5985);right:calc(var(--M) * .2241 - var(--foot) * .426)}
+  /* his frame keeps the smaller mark's slot (same width, same place), now running down to the floor */
+  .is-take .voices__fig{right:calc(var(--foot) * .426);width:calc(var(--M) * .5286);height:calc(var(--M) * 1.001 + var(--foot));
+    clip-path:polygon(calc(var(--foot) * -.419) 100%,calc(var(--M) * .1384) calc(var(--M) * .6707),-60% calc(var(--M) * .6707),-60% 0,200% 0,200% 100%)}
+  .is-take .voices__man{top:calc(var(--M) * .1652)}
+  .is-take .voices__man[data-man="1"]{top:calc(var(--M) * .1778)}
+}
+/* the plain band, side by side (reduced motion, or a screen too short for the takeover): the same idea, the mark
+   and the backer standing on the band's own foot instead of being cut in mid air above its padding */
+@media (min-width:900px){
+  .voices.is-static{padding-bottom:0}
+  .is-static .voices__grid{align-items:end}
+  .is-static .voices__stage{padding-bottom:var(--section)}
+}
+@media (prefers-reduced-motion:reduce){
+  .voices__man,.voice,.voice>*,.voices__dash::after{transition:none!important}
+}
+/* while the takeover holds the screen dark (v4.js adds html.is-voices-dark), the nav lets go of its white bar and
+   takes its over-the-hero look, so the dark runs to the top of the screen; its keyline stays, in white */
+.is-voices-nav .nav.is-solid{background:var(--vnav,#fff);-webkit-backdrop-filter:none;backdrop-filter:none;transition-property:color}   /* the band's colour, solid, in step with the scroll */
+.is-voices-dark .nav.is-solid{color:var(--white)}
+.is-voices-dark .nav.is-solid::after{opacity:1;background:rgba(255,255,255,.16)}   /* the keyline stays, in white (Luke, 15 Dec: "keep the keyline separating the top nav, it disappears and so makes the content feel too low down") */
+.is-voices-dark .nav.is-solid .logo--white{opacity:1}
+.is-voices-dark .nav.is-solid .logo--purple{opacity:0}
+.is-voices-dark .nav.is-solid .nav__logo{color:var(--white)}
+.is-voices-dark .nav.is-solid .nav__cta{background:var(--white);color:var(--aubergine)}
+.is-voices-dark .nav.is-solid .nav__cta:hover{background:var(--tint-10)}
+@media (max-width:899.98px){
+  .voices{--M:min(86vw,560px)}
+  /* the plain band: the mark (with him in it) first, then his words */
+  .voices__grid{grid-template-columns:minmax(0,1fr)}
+  .voices__mark{grid-column:1;grid-row:1;justify-self:end;width:min(78%,500px);margin-right:calc(min(78%,500px) * .2241)}
+  .voices__stage{grid-column:1;grid-row:2;margin-top:clamp(40px,6vw,56px)}
+  /* the takeover: his words at the top, the mark on the screen's floor, his shoulder on the screen's edge */
+  .is-take .voices__grid{align-items:start;padding-top:calc(var(--nav-h) + clamp(20px,4.4vh,48px))}
+  .is-take .voices__stage{grid-row:1;margin:0;align-self:start}
+  .is-take .voices__mark{right:calc(var(--M) * .2241)}   /* his shoulder on the content edge here too */
+}
+@media (max-width:699.98px){
+  .voices{--M:min(104vw,460px)}
+  .voices__mark{justify-self:start;width:100%;margin:0 0 0 -22.41%}   /* the tint bar runs off the left edge, his shoulder to the right one */
+  .voice__quote{line-height:1.18}
+}
+
+/* ---------- 08 Suppliers: the yard from above, centred on the forklift and the trailer ---------- */
+.suppliers__img img{object-position:50% 50%}
+
+/* ---------- Footer: the logo half as big again (Luke, 15 Dec: "make the invensa logo bigger in the footer so it feels a
+   bit more modern and bold ... like maybe 50% bigger") ----------
+   It was the width of "Inventory on demand" under it (9.175 of the tagline's size); now 1.5 times that. On phones it
+   still stops at the column. */
+.footer__logo{--art:min(calc(var(--fs-h4) * 13.76), 100% + 1px)}
+
+
+/* ---------- V4 QA (15 Dec, "a full and meticulous design and responsive qa"): fixes from the fresh design review ----------
+   Each measured before and after; the review's notes are in docs/amends/round-05.md. */
+/* the h2 grows with the screen from 390 instead of holding its phone size up to 819px (it was 34px at both 390 and
+   768, so the tablet read as a big phone): 34px at 390, 43px at 768, 59.76px at 1440 as before */
+:root{--fs-h2:clamp(34px, calc(1.527rem + 2.453vw), 1440px * .0415)}
+/* the hero's display size the same way: it held 7.6vw, so at 768 the headline sat at 58px in a full screen of purple; now 53px at 390, 74px at 768, 109px at 1440 as before */
+:root{--fs-display:clamp(50px, calc(2rem + 5.4vw), 1440px * .076)}
+/* 02: three across from 960px, as on desktop (it stacked to 1,475px at 1024 with a third of the row empty); between
+   700 and 960 each scene is a row with the drawing on seven columns, so nothing inside it draws small */
+@media (min-width:960px) and (max-width:1099.98px){
+  .scenes{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--col-gap)}
+  .scene{display:block}
+  .scene__cap{margin-top:20px}
+}
+@media (min-width:700px) and (max-width:959.98px){
+  .scene{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+}
+/* 04: the chart's note at a real measure (62ch of Red Hat Text 13px ran to 91 characters a line) */
+.timeline .smallprint{max-width:min(100%,400px)}
+/* 10: the closing banner fits a tablet or phone screen (it was 1,063px tall at 768x1024 and 900px at 390x844); the film
+   in points keeps the room under the words */
+/* the two dashes: 44px wide as well as tall, the touch target guidance (they were 42 wide); the rule keeps its 32px */
+.voices__dash{width:44px}
+.voices__dash::before,.voices__dash::after{right:12px}
+/* footer: on phones the three legal links wrap whole, never inside a link ("Terms of / Use" at 320) */
+.footer__legal{flex-wrap:wrap;row-gap:4px}
+.footer__legal li{flex:none}   /* whole links move to the next row; no nowrap, so the 44px touch area is free to overhang */
+
+/* V6 (Nat, 18 Dec): the arrows, top right, as in the three things section (same size, colours and line), over the band's own
+   layout, which is unchanged: the dashes stay, and say which quote you are on. Both sit on the white ground at first, so the
+   arrows read in ink until the ground turns (the band's colour is scroll-linked, v4.js). */
+.voices__top{position:absolute;z-index:3;left:0;right:0;top:calc(var(--nav-h) + clamp(16px,2.4vw,32px));display:flex;justify-content:flex-end;pointer-events:none}
+.is-static .voices__top{top:calc(var(--section) * .5)}
+.voices__nav{display:flex;gap:10px;flex:none;pointer-events:auto}
+.voices__btn{width:48px;height:48px;border-radius:var(--radius);border:0;padding:0;display:grid;place-items:center;cursor:pointer;color:#fff;background:rgba(255,255,255,.09);transition:background-color .5s var(--ease),opacity .5s var(--ease),color .5s var(--ease)}
+.voices__btn:hover{background:rgba(255,255,255,.16)}
+.voices__btn:focus-visible{outline:2px solid var(--tint);outline-offset:3px}
+.voices__btn:disabled{opacity:.32;cursor:default;background:rgba(255,255,255,.09)}
+.voices__btn svg{width:20px;height:20px}
+.voices:not([data-theme="dark"]) .voices__btn{color:var(--ink);background:rgba(31,24,35,.07)}
+.voices:not([data-theme="dark"]) .voices__btn:hover{background:rgba(31,24,35,.12)}
+.voices.is-take .voices__bar--slot,.voices.is-take .voices__bar--tint{opacity:var(--sa,1)}
+@media (max-width:899.98px){.is-take .voices__grid{padding-top:calc(var(--nav-h) + clamp(20px,4.4vh,48px) + 56px)}}
